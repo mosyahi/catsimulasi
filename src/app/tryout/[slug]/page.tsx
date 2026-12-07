@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 import { BriefingClient } from "@/features/cat-engine/components/BriefingClient";
 import { getPackageSummaryBySlug } from "@/lib/exam-repository";
 
@@ -22,14 +24,20 @@ export default function TryoutBriefingPage(props: {
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 text-sm text-zinc-500 dark:bg-zinc-950">
-          Memuat briefing paket tryout...
-        </div>
-      }
-    >
-      <BriefingLoader params={props.params} />
-    </Suspense>
+    <div className="flex min-h-screen flex-col bg-[#f8fafc]">
+      <Navbar />
+      <div className="flex-1">
+        <Suspense
+          fallback={
+            <div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-500">
+              Memuat briefing paket tryout...
+            </div>
+          }
+        >
+          <BriefingLoader params={props.params} />
+        </Suspense>
+      </div>
+      <Footer />
+    </div>
   );
 }

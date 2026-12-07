@@ -44,7 +44,7 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
+      <div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-500">
         Memuat hasil ujian...
       </div>
     );
@@ -52,15 +52,17 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
 
   if (!attempt) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-4">
-        <div className="w-full max-w-md space-y-4 rounded-lg border border-slate-200 bg-white p-6 text-center">
-          <h1 className="text-lg font-bold">Hasil Tidak Ditemukan</h1>
+      <main className="flex min-h-[60vh] items-center justify-center px-4">
+        <div className="w-full max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-6 text-center shadow-xs">
+          <h1 className="text-lg font-bold text-[#13315C]">
+            Hasil Tidak Ditemukan
+          </h1>
           <p className="text-sm text-slate-600">
             Riwayat mode tamu tersimpan lokal di browser ini.
           </p>
           <Link
             href={`/tryout/${packageSlug}`}
-            className="inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            className="inline-block rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
           >
             Kembali ke Paket
           </Link>
@@ -116,7 +118,7 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
   ].filter((sub) => sub.max > 0);
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+    <main className="px-4 py-6 text-slate-900 sm:py-8">
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -130,8 +132,8 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => downloadScoreCardPng(attempt)}
-              className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              onClick={() => void downloadScoreCardPng(attempt)}
+              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               Unduh Kartu Skor (PNG)
             </button>
@@ -158,7 +160,7 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
             )}
             <Link
               href={`/tryout/${packageSlug}`}
-              className="rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+              className="rounded-lg bg-[#13315C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0D2445]"
             >
               Ulangi Tryout
             </Link>
@@ -166,7 +168,13 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
         </div>
 
         {/* Ringkasan Skor */}
-        <section className="rounded-lg border border-slate-200 bg-white p-6">
+        <section className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs">
+          <div className="flex h-1 w-full">
+            <div className="w-3/5 bg-[#13315C]" />
+            <div className="w-1/4 bg-[#1B9A8B]" />
+            <div className="w-[15%] bg-[#F2921D]" />
+          </div>
+          <div className="p-5 sm:p-6">
           <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center">
             <div>
               <div
@@ -242,6 +250,7 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
                 </div>
               </div>
             ))}
+          </div>
           </div>
         </section>
 

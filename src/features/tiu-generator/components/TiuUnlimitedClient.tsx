@@ -102,7 +102,7 @@ export function TiuUnlimitedClient() {
     answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+    <main className="px-4 py-6 text-slate-900 sm:py-8">
       <div className="mx-auto max-w-3xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -120,7 +120,7 @@ export function TiuUnlimitedClient() {
               className={cn(
                 "rounded px-3 py-1.5 font-medium",
                 mode === "endless"
-                  ? "bg-slate-900 text-white"
+                  ? "bg-[#13315C] text-white"
                   : "text-slate-600 hover:text-slate-900"
               )}
             >
@@ -132,7 +132,7 @@ export function TiuUnlimitedClient() {
               className={cn(
                 "rounded px-3 py-1.5 font-medium",
                 mode === "sprint10"
-                  ? "bg-slate-900 text-white"
+                  ? "bg-[#13315C] text-white"
                   : "text-slate-600 hover:text-slate-900"
               )}
             >
@@ -188,7 +188,7 @@ export function TiuUnlimitedClient() {
                 className={cn(
                   "rounded-md border px-2.5 py-1 text-xs font-medium",
                   category === cat.id
-                    ? "border-blue-700 bg-blue-700 text-white"
+                    ? "border-[#13315C] bg-[#13315C] text-white"
                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                 )}
               >
@@ -211,7 +211,7 @@ export function TiuUnlimitedClient() {
             <button
               type="button"
               onClick={() => handleResetSession("sprint10", category)}
-              className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
             >
               Ulangi Sprint (Angka Baru)
             </button>
@@ -294,7 +294,7 @@ export function TiuUnlimitedClient() {
                   <button
                     type="button"
                     onClick={handleNextQuestion}
-                    className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                    className="rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
                   >
                     {mode === "sprint10" && answeredCount >= 10
                       ? "Lihat Ringkasan"

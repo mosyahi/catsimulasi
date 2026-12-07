@@ -110,18 +110,18 @@ export function AnalyticsClient() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
+      <div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-500">
         Memuat analitik...
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+    <main className="px-4 py-6 text-slate-900 sm:py-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#13315C]">
               Analitik Perkembangan
             </h1>
             <p className="mt-1 text-sm text-slate-600">
@@ -130,7 +130,7 @@ export function AnalyticsClient() {
           </div>
           <Link
             href="/tryout/skd-paket-1"
-            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+            className="rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
           >
             Mulai Tryout
           </Link>
@@ -146,7 +146,7 @@ export function AnalyticsClient() {
             <div className="flex justify-center gap-2 pt-1">
               <Link
                 href="/tryout/skd-mini-15"
-                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                className="rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
               >
                 Pemanasan 15 Soal
               </Link>
@@ -210,9 +210,9 @@ export function AnalyticsClient() {
                       <Line
                         type="monotone"
                         dataKey="persentase"
-                        stroke="#1d4ed8"
-                        strokeWidth={2}
-                        dot={{ r: 3 }}
+                        stroke="#13315C"
+                        strokeWidth={2.5}
+                        dot={{ r: 3.5, fill: "#1B9A8B" }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -234,8 +234,8 @@ export function AnalyticsClient() {
                       />
                       <Bar
                         dataKey="penguasaan"
-                        fill="#1d4ed8"
-                        radius={[4, 4, 0, 0]}
+                        fill="#1B9A8B"
+                        radius={[6, 6, 0, 0]}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -330,7 +330,7 @@ export function AnalyticsClient() {
                       </span>
                       <Link
                         href={`/tryout/${item.packageSlug}/result/${item.attemptId}`}
-                        className="text-xs font-medium text-blue-700 hover:underline"
+                        className="text-xs font-semibold text-[#13315C] hover:text-[#1B9A8B] hover:underline"
                       >
                         Rapor
                       </Link>

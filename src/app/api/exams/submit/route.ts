@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { getServerPackageWithSolutions } from "@/lib/exam-repository";
 import { gradeExamSubmission } from "@/lib/scoring";
@@ -123,6 +124,22 @@ export async function POST(request: Request) {
       }
     } catch {
       // Tetap kembalikan hasil ujian walau simpan cloud gagal
+    }
+  }
+
+  // Catat counter simulasi selesai secara global (termasuk Guest Mode)
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (supabaseUrl && supabaseKey) {
+    try {
+      const counterClient = createClient(supabaseUrl, supabaseKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      await counterClient.rpc("increment_exam_submission");
+    } catch {
+      // Best-effort counter — jangan blokir hasil ujian
     }
   }
 
