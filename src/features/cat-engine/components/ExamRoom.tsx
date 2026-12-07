@@ -3,15 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   Flag,
   Grid,
   Loader2,
-  Send,
   X,
 } from "lucide-react";
 import { EXAM_TRACK_RULES, type SubtestCode } from "@/config/exam-rules";
@@ -23,12 +20,6 @@ import { useCatExamStore, useIsHydrated } from "../store";
 interface ExamRoomProps {
   packageSlug: string;
 }
-
-const SUBTEST_BADGE: Record<SubtestCode, string> = {
-  TWK: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900",
-  TIU: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-900",
-  TKP: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900",
-};
 
 export function ExamRoom({ packageSlug }: ExamRoomProps) {
   const router = useRouter();
@@ -90,7 +81,6 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
     }
   }, [activeSession, packageSlug, router, saveCompletedAttempt, submitting]);
 
-  // Countdown timer real-time berbasis startedAtMs agar kebal refresh / tab sleep
   useEffect(() => {
     if (!isMatchingSession || !activeSession) return;
 
@@ -115,7 +105,6 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
     ? activeSession.questions[activeSession.currentIndex]
     : undefined;
 
-  // Keyboard shortcuts: A-E pilih opsi, panah kiri/kanan navigasi, R ragu-ragu
   useEffect(() => {
     if (!isMatchingSession || !currentQuestion || confirmOpen || submitting) return;
 
@@ -172,33 +161,28 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 dark:bg-zinc-950">
-        <div className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
-          Memuat ruang ujian CAT...
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
+        Memuat ruang ujian...
       </div>
     );
   }
 
   if (!isMatchingSession || !activeSession || !currentQuestion) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-6 text-center dark:bg-zinc-950">
-        <div className="max-w-md space-y-4 rounded-2xl border border-zinc-200 bg-white p-8 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <AlertTriangle className="mx-auto h-10 w-10 text-amber-500" />
-          <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-4">
+        <div className="w-full max-w-md space-y-4 rounded-lg border border-slate-200 bg-white p-6 text-center">
+          <h1 className="text-lg font-bold text-slate-900">
             Belum Ada Sesi Ujian Aktif
           </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Silakan mulai simulasi dari halaman briefing paket terlebih dahulu
-            agar soal dan waktu ujian disiapkan dengan benar.
+          <p className="text-sm text-slate-600">
+            Mulai ujian dari halaman briefing paket terlebih dahulu.
           </p>
           <button
             type="button"
             onClick={() => router.replace(`/tryout/${packageSlug}`)}
-            className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            className="w-full rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
           >
-            Ke Halaman Briefing Paket
+            Buka Halaman Briefing
           </button>
         </div>
       </div>
@@ -218,37 +202,34 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
 
   const navGridContent = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Navigasi Soal
-          </h2>
-          <p className="text-xs text-zinc-500">
-            Terjawab {stats.answered}/{stats.total} · Ragu {stats.flagged}
+          <h2 className="text-sm font-bold text-slate-900">Nomor Soal</h2>
+          <p className="text-xs text-slate-500">
+            Dijawab {stats.answered}/{stats.total} · Ragu {stats.flagged}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setDrawerOpen(false)}
-          className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800"
+          className="rounded p-1 text-slate-500 hover:bg-slate-100 lg:hidden"
           aria-label="Tutup navigasi"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Filter Subtes */}
-      <div className="grid grid-cols-4 gap-1 border-b border-zinc-200 p-2.5 dark:border-zinc-800">
+      <div className="grid grid-cols-4 gap-1 border-b border-slate-200 p-2">
         {(["ALL", "TWK", "TIU", "TKP"] as const).map((sub) => (
           <button
             key={sub}
             type="button"
             onClick={() => setFilterSubtest(sub)}
             className={cn(
-              "rounded-lg py-1.5 text-xs font-semibold transition",
+              "rounded py-1.5 text-xs font-medium",
               filterSubtest === sub
-                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300"
+                ? "bg-slate-900 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             )}
           >
             {sub === "ALL" ? "Semua" : sub}
@@ -256,9 +237,8 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
         ))}
       </div>
 
-      {/* Grid Nomor */}
       <div className="flex-1 overflow-y-auto p-3">
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-5 gap-1.5">
           {filteredQuestions.map(({ q, realIndex }) => {
             const answered = Boolean(activeSession.answers[q.id]);
             const flagged = activeSession.flaggedIds.includes(q.id);
@@ -273,13 +253,13 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
                   setDrawerOpen(false);
                 }}
                 className={cn(
-                  "flex h-10 items-center justify-center rounded-lg border text-xs font-semibold transition",
+                  "flex h-9 items-center justify-center rounded border text-xs font-semibold",
                   flagged
-                    ? "border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-600 dark:bg-amber-950/70 dark:text-amber-200"
+                    ? "border-amber-400 bg-amber-100 text-amber-900"
                     : answered
-                      ? "border-emerald-500 bg-emerald-600 text-white"
-                      : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
-                  active && "ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-zinc-900"
+                      ? "border-emerald-700 bg-emerald-700 text-white"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                  active && "ring-2 ring-blue-700 ring-offset-1"
                 )}
               >
                 {realIndex + 1}
@@ -289,51 +269,45 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
         </div>
       </div>
 
-      {/* Legenda */}
-      <div className="space-y-2 border-t border-zinc-200 p-3 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-xs bg-emerald-600" /> Terjawab
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-xs border border-amber-400 bg-amber-100" />{" "}
-            Ragu-ragu
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-xs border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900" />{" "}
-            Kosong
-          </span>
-        </div>
+      <div className="flex flex-wrap gap-3 border-t border-slate-200 px-3 py-2.5 text-[11px] text-slate-600">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-700" /> Dijawab
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-xs border border-amber-400 bg-amber-100" />{" "}
+          Ragu
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2.5 w-2.5 rounded-xs border border-slate-300 bg-white" />{" "}
+          Kosong
+        </span>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      {/* Top Sticky CAT Header */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/95">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-slate-900">
+      {/* Header Ujian */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-bold sm:text-base">
-                {activeSession.packageTitle}
-              </span>
+            <div className="truncate text-sm font-bold text-slate-900">
+              {activeSession.packageTitle}
             </div>
-            <p className="hidden text-xs text-zinc-500 sm:block">
-              Jalur: {trackRule.label} · Progres disimpan otomatis lokal
-            </p>
+            <div className="hidden text-xs text-slate-500 sm:block">
+              {trackRule.label}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Timer */}
+          <div className="flex items-center gap-2">
             <div
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-bold",
+                "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-sm font-bold",
                 isLowTime
-                  ? "animate-pulse border-red-300 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
+                  ? "border-red-300 bg-red-50 text-red-700"
                   : isWarnTime
-                    ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
-                    : "border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                    ? "border-amber-300 bg-amber-50 text-amber-800"
+                    : "border-slate-300 bg-slate-50 text-slate-900"
               )}
             >
               <Clock className="h-4 w-4" />
@@ -344,69 +318,53 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
               </span>
             </div>
 
-            {/* Mobile Grid Toggle */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 lg:hidden dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 lg:hidden"
             >
               <Grid className="h-4 w-4" />
-              <span>
-                {stats.answered}/{stats.total}
-              </span>
+              {stats.answered}/{stats.total}
             </button>
 
-            {/* Finish CTA */}
             <button
               type="button"
               onClick={() => setConfirmOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 sm:text-sm"
+              className="rounded-md bg-blue-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 sm:text-sm"
             >
-              <Send className="h-4 w-4" />
-              <span>Selesai</span>
+              Selesai
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-[1fr_320px]">
-        {/* Question Card */}
-        <section className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="space-y-5">
-            {/* Meta Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4 dark:border-zinc-800">
+      {/* Isi Ujian */}
+      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 py-5 lg:grid-cols-[1fr_290px]">
+        <section className="flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg bg-zinc-900 px-2.5 py-1 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">
-                  Soal {activeSession.currentIndex + 1} / {stats.total}
+                <span className="font-bold text-slate-900">
+                  Soal No. {activeSession.currentIndex + 1} dari {stats.total}
                 </span>
-                <span
-                  className={cn(
-                    "rounded-lg border px-2.5 py-1 text-xs font-semibold",
-                    SUBTEST_BADGE[currentQuestion.subtest]
-                  )}
-                >
+                <span className="text-slate-300">|</span>
+                <span className="font-semibold text-blue-700">
                   {currentQuestion.subtest}
                 </span>
-                <span className="rounded-lg bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                  {currentQuestion.topic}
-                </span>
+                <span className="text-slate-500">{currentQuestion.topic}</span>
               </div>
-
               {isFlagged && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                  <Flag className="h-3.5 w-3.5" /> Ragu-ragu
+                <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                  Ragu-ragu
                 </span>
               )}
             </div>
 
-            {/* Stem */}
-            <div className="whitespace-pre-line text-base leading-relaxed font-medium text-zinc-900 sm:text-lg dark:text-zinc-100">
+            <div className="whitespace-pre-line text-[15px] leading-relaxed text-slate-900 sm:text-base">
               {currentQuestion.stem}
             </div>
 
-            {/* Options A-E */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2 pt-1">
               {currentQuestion.options.map((opt) => {
                 const isSelected = chosenOriginalKey === opt.originalKey;
                 return (
@@ -417,41 +375,35 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
                       selectAnswer(currentQuestion.id, opt.originalKey)
                     }
                     className={cn(
-                      "flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition",
+                      "flex w-full items-start gap-3 rounded-md border px-3.5 py-3 text-left text-sm transition-colors",
                       isSelected
-                        ? "border-emerald-600 bg-emerald-50/80 ring-1 ring-emerald-600 dark:border-emerald-500 dark:bg-emerald-950/40"
-                        : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:border-zinc-700"
+                        ? "border-blue-700 bg-blue-50/70 text-slate-900"
+                        : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
                     )}
                   >
                     <span
                       className={cn(
-                        "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
+                        "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs font-bold",
                         isSelected
-                          ? "bg-emerald-600 text-white"
-                          : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                          ? "bg-blue-700 text-white"
+                          : "border border-slate-300 bg-slate-50 text-slate-700"
                       )}
                     >
                       {opt.displayKey}
                     </span>
-                    <span className="flex-1 text-sm leading-relaxed text-zinc-800 sm:text-base dark:text-zinc-200">
-                      {opt.text}
-                    </span>
-                    {isSelected && (
-                      <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-emerald-600" />
-                    )}
+                    <span className="leading-relaxed">{opt.text}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Bottom Controls */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-5 dark:border-zinc-800">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
             <button
               type="button"
               disabled={activeSession.currentIndex === 0}
               onClick={() => setCurrentIndex(activeSession.currentIndex - 1)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+              className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
               Sebelumnya
@@ -461,130 +413,107 @@ export function ExamRoom({ packageSlug }: ExamRoomProps) {
               type="button"
               onClick={() => toggleFlag(currentQuestion.id)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-sm font-semibold transition",
+                "inline-flex items-center gap-1.5 rounded-md border px-3.5 py-2 text-sm font-medium",
                 isFlagged
-                  ? "border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-600 dark:bg-amber-950/70 dark:text-amber-200"
-                  : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                  ? "border-amber-400 bg-amber-100 text-amber-900"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               )}
             >
               <Flag className="h-4 w-4" />
-              {isFlagged ? "Hapus Ragu" : "Ragu-ragu"}
+              {isFlagged ? "Batal Ragu" : "Ragu-ragu"}
             </button>
 
             {activeSession.currentIndex < stats.total - 1 ? (
               <button
                 type="button"
                 onClick={() => setCurrentIndex(activeSession.currentIndex + 1)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
               >
-                Simpan &amp; Lanjutkan
+                Lanjutkan
                 <ChevronRight className="h-4 w-4" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setConfirmOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
               >
                 Selesai Ujian
-                <Send className="h-4 w-4" />
               </button>
             )}
           </div>
-
-          <p className="mt-3 hidden text-center text-[11px] text-zinc-400 sm:block">
-            Pintasan keyboard: tombol <kbd className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">A</kbd>–
-            <kbd className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">E</kbd> pilih jawaban ·{" "}
-            <kbd className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">←</kbd>{" "}
-            <kbd className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">→</kbd> pindah soal ·{" "}
-            <kbd className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">R</kbd> ragu-ragu
-          </p>
         </section>
 
-        {/* Desktop Sidebar Navigator */}
-        <aside className="hidden h-[calc(100vh-116px)] sticky top-20 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs lg:block dark:border-zinc-800 dark:bg-zinc-900">
+        <aside className="sticky top-16 hidden h-[calc(100vh-92px)] overflow-hidden rounded-lg border border-slate-200 bg-white lg:block">
           {navGridContent}
         </aside>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Drawer HP */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 lg:hidden">
-          <div className="h-full w-80 max-w-[85vw] bg-white shadow-xl dark:bg-zinc-900">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 lg:hidden">
+          <div className="h-full w-72 max-w-[85vw] bg-white shadow-lg">
             {navGridContent}
           </div>
         </div>
       )}
 
-      {/* Confirm Finish Modal */}
+      {/* Modal Konfirmasi Selesai */}
       {confirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-          <div className="w-full max-w-md space-y-5 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-                Akhiri &amp; Nilai Ujian?
-              </h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                Pastikan kamu sudah memeriksa kembali jawaban sebelum mengirim ke
-                sistem penilaian.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 rounded-xl bg-zinc-50 p-3 text-center dark:bg-zinc-950">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-lg">
+            <h3 className="text-base font-bold text-slate-900">
+              Selesaikan Ujian?
+            </h3>
+            <div className="grid grid-cols-3 gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-center text-xs">
               <div>
-                <div className="text-lg font-bold text-emerald-600">
+                <div className="text-base font-bold text-emerald-700">
                   {stats.answered}
                 </div>
-                <div className="text-xs text-zinc-500">Terjawab</div>
+                <div className="text-slate-500">Dijawab</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-amber-600">
+                <div className="text-base font-bold text-amber-700">
                   {stats.flagged}
                 </div>
-                <div className="text-xs text-zinc-500">Ragu-ragu</div>
+                <div className="text-slate-500">Ragu</div>
               </div>
               <div>
-                <div className="text-lg font-bold text-zinc-700 dark:text-zinc-300">
+                <div className="text-base font-bold text-slate-700">
                   {stats.unanswered}
                 </div>
-                <div className="text-xs text-zinc-500">Kosong</div>
+                <div className="text-slate-500">Kosong</div>
               </div>
             </div>
 
             {stats.unanswered > 0 && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>
-                  Masih ada <strong>{stats.unanswered} soal belum dijawab</strong>.
-                  Pada CAT CPNS tidak ada sistem nilai minus — sebaiknya semua
-                  soal diisi sebelum selesai.
-                </span>
-              </div>
+              <p className="text-xs text-amber-800">
+                Masih ada {stats.unanswered} soal kosong. Nilai salah tidak
+                minus, sebaiknya diisi dulu.
+              </p>
             )}
 
             {submitError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
-                {submitError}
-              </div>
+              <p className="text-xs text-red-600">{submitError}</p>
             )}
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmOpen(false)}
-                className="rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="rounded-md border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Kembali Ujian
+                Batal
               </button>
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => void submitExam()}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
               >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                {submitting ? "Menilai..." : "Ya, Selesai & Lihat Skor"}
+                {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {submitting ? "Menilai..." : "Ya, Selesai"}
               </button>
             </div>
           </div>

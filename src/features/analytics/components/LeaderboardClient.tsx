@@ -2,16 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Award,
-  CheckCircle2,
-  Clock,
-  Crown,
-  Loader2,
-  LogIn,
-  Trophy,
-  XCircle,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type { LeaderboardEntry } from "@/app/api/leaderboard/route";
 import { EXAM_TRACK_RULES, type ExamTrack } from "@/config/exam-rules";
 import { formatDurationReadable } from "@/features/cat-engine/format";
@@ -83,134 +74,113 @@ export function LeaderboardClient({ packages }: LeaderboardClientProps) {
   }, [completedAttempts, hydrated, selectedSlug]);
 
   return (
-    <main className="min-h-screen bg-zinc-50 px-4 py-8 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
       <div className="mx-auto max-w-5xl space-y-6">
-        {/* Header */}
-        <section className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-              <Trophy className="h-3.5 w-3.5" />
-              Peringkat Nasional Per Paket
-            </span>
-            <h1 className="text-3xl font-extrabold tracking-tight">
-              Leaderboard Pejuang ASN
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">
+              Peringkat Peserta
             </h1>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Peringkat diurutkan berdasarkan status Lulus Passing Grade, total
-              skor tertinggi, lalu durasi tercepat.
+            <p className="mt-1 text-sm text-slate-600">
+              Diurutkan berdasarkan kelulusan Passing Grade, skor total, lalu
+              durasi tercepat.
             </p>
           </div>
-
           <Link
             href="/auth"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
+            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <LogIn className="h-3.5 w-3.5" />
-            Masuk untuk Catat Peringkat
+            Masuk Akun
           </Link>
-        </section>
+        </div>
 
-        {/* Package Selector */}
-        <div className="flex flex-wrap gap-2">
+        {/* Pilih Paket */}
+        <div className="flex flex-wrap gap-1.5">
           {packages.map((pkg) => (
             <button
               key={pkg.slug}
               type="button"
               onClick={() => setSelectedSlug(pkg.slug)}
               className={cn(
-                "rounded-xl px-3.5 py-2 text-xs font-semibold transition",
+                "rounded-md border px-3 py-1.5 text-xs font-medium",
                 selectedSlug === pkg.slug
-                  ? "bg-emerald-600 text-white shadow-2xs"
-                  : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                  ? "border-blue-700 bg-blue-700 text-white"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
               )}
             >
-              {pkg.title.replace("Tryout SKD CPNS ", "").replace(" (Standar BKN Penuh)", "")}
+              {pkg.title
+                .replace("Tryout SKD CPNS ", "")
+                .replace(" (Standar BKN Penuh)", "")}
             </button>
           ))}
         </div>
 
-        {/* Personal Best Card */}
         {personalBest && (
-          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-900 dark:bg-emerald-950/40">
-            <div className="flex items-center gap-3">
-              <Award className="h-8 w-8 text-emerald-600" />
-              <div>
-                <div className="text-xs font-bold tracking-wide text-emerald-700 uppercase dark:text-emerald-300">
-                  Skor Terbaikmu (Lokal) di Paket Ini
-                </div>
-                <div className="mt-0.5 text-sm font-semibold">
-                  Total{" "}
-                  <span className="font-mono text-base font-extrabold">
-                    {personalBest.report.totalScore}/{personalBest.report.maxTotal}
-                  </span>{" "}
-                  · TWK {personalBest.report.scoreTwk} · TIU{" "}
-                  {personalBest.report.scoreTiu} · TKP{" "}
-                  {personalBest.report.scoreTkp}
-                </div>
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm">
+            <div>
+              <span className="font-semibold text-slate-900">
+                Skor terbaikmu (lokal):{" "}
+              </span>
+              <span className="font-mono font-bold">
+                {personalBest.report.totalScore}/{personalBest.report.maxTotal}
+              </span>
+              <span className="ml-2 text-xs text-slate-600">
+                (TWK {personalBest.report.scoreTwk} · TIU{" "}
+                {personalBest.report.scoreTiu} · TKP{" "}
+                {personalBest.report.scoreTkp})
+              </span>
             </div>
-
             <Link
               href={`/tryout/${selectedSlug}/result/${personalBest.attemptId}`}
-              className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+              className="text-xs font-semibold text-blue-700 hover:underline"
             >
-              Lihat Rapor
+              Buka Rapor
             </Link>
-          </section>
+          </div>
         )}
 
-        {/* Ranking Table */}
-        <section className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
           {loading ? (
-            <div className="flex items-center justify-center p-14 text-sm text-zinc-500">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-emerald-600" />
-              Memuat papan peringkat...
+            <div className="flex items-center justify-center p-10 text-sm text-slate-500">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Memuat peringkat...
             </div>
           ) : entries.length === 0 ? (
-            <div className="space-y-3 p-10 text-center">
-              <Crown className="mx-auto h-10 w-10 text-amber-500" />
-              <h2 className="text-lg font-bold">
+            <div className="space-y-3 p-8 text-center">
+              <h2 className="text-base font-bold text-slate-900">
                 {source === "supabase"
-                  ? "Belum Ada Peserta di Peringkat Paket Ini"
-                  : "Leaderboard Cloud Siap Diaktifkan"}
+                  ? "Belum Ada Data Peringkat"
+                  : "Peringkat Cloud Belum Aktif"}
               </h2>
-              <p className="mx-auto max-w-md text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="mx-auto max-w-md text-sm text-slate-600">
                 {source === "supabase"
-                  ? "Jadilah peserta pertama yang menyelesaikan paket ini dengan akun login untuk memuncaki Leaderboard Nasional!"
-                  : "Saat ini aplikasi berjalan dalam Mode Lokal. Begitu Supabase dihubungkan, seluruh peserta yang login otomatis tercatat di peringkat nasional ini."}
+                  ? "Kerjakan paket ini sambil login agar skormu masuk peringkat."
+                  : "Saat ini berjalan dalam Mode Lokal. Begitu Supabase terhubung, skor peserta yang login otomatis tampil di tabel ini."}
               </p>
-              <div className="flex flex-wrap justify-center gap-3 pt-2">
-                <Link
-                  href={`/tryout/${selectedSlug}`}
-                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
-                >
-                  Kerjakan Paket Ini
-                </Link>
-                <Link
-                  href="/auth"
-                  className="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-bold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-                >
-                  Cek Status Akun
-                </Link>
-              </div>
+              <Link
+                href={`/tryout/${selectedSlug}`}
+                className="inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+              >
+                Kerjakan Paket Ini
+              </Link>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-bold tracking-wide text-zinc-500 uppercase dark:border-zinc-800 dark:bg-zinc-950">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
                   <tr>
-                    <th className="px-4 py-3">#</th>
-                    <th className="px-4 py-3">Peserta</th>
-                    <th className="px-4 py-3">Jalur</th>
-                    <th className="px-3 py-3 text-center">TWK</th>
-                    <th className="px-3 py-3 text-center">TIU</th>
-                    <th className="px-3 py-3 text-center">TKP</th>
-                    <th className="px-4 py-3 text-center">Total</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Durasi</th>
+                    <th className="px-4 py-2.5">#</th>
+                    <th className="px-4 py-2.5">Nama</th>
+                    <th className="px-4 py-2.5">Jalur</th>
+                    <th className="px-3 py-2.5 text-center">TWK</th>
+                    <th className="px-3 py-2.5 text-center">TIU</th>
+                    <th className="px-3 py-2.5 text-center">TKP</th>
+                    <th className="px-4 py-2.5 text-center">Total</th>
+                    <th className="px-4 py-2.5">Status</th>
+                    <th className="px-4 py-2.5">Durasi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-slate-200">
                   {entries.map((entry) => {
                     const trackLabel =
                       EXAM_TRACK_RULES[entry.track as ExamTrack]?.label ??
@@ -218,60 +188,42 @@ export function LeaderboardClient({ packages }: LeaderboardClientProps) {
                     return (
                       <tr
                         key={`${entry.rank}-${entry.display_name}-${entry.created_at}`}
-                        className="hover:bg-zinc-50/70 dark:hover:bg-zinc-950/50"
+                        className="hover:bg-slate-50"
                       >
-                        <td className="px-4 py-3.5 font-mono font-extrabold">
-                          {entry.rank <= 3 ? (
-                            <span
-                              className={cn(
-                                "inline-flex h-7 w-7 items-center justify-center rounded-full text-xs",
-                                entry.rank === 1
-                                  ? "bg-amber-400 text-amber-950"
-                                  : entry.rank === 2
-                                    ? "bg-zinc-300 text-zinc-900"
-                                    : "bg-orange-300 text-orange-950"
-                              )}
-                            >
-                              {entry.rank}
-                            </span>
-                          ) : (
-                            entry.rank
-                          )}
+                        <td className="px-4 py-2.5 font-mono font-bold">
+                          {entry.rank}
                         </td>
-                        <td className="px-4 py-3.5 font-semibold">
+                        <td className="px-4 py-2.5 font-medium">
                           {entry.display_name}
                         </td>
-                        <td className="px-4 py-3.5 text-xs text-zinc-500">
+                        <td className="px-4 py-2.5 text-xs text-slate-600">
                           {trackLabel}
                         </td>
-                        <td className="px-3 py-3.5 text-center font-mono">
+                        <td className="px-3 py-2.5 text-center font-mono">
                           {entry.score_twk}
                         </td>
-                        <td className="px-3 py-3.5 text-center font-mono">
+                        <td className="px-3 py-2.5 text-center font-mono">
                           {entry.score_tiu}
                         </td>
-                        <td className="px-3 py-3.5 text-center font-mono">
+                        <td className="px-3 py-2.5 text-center font-mono">
                           {entry.score_tkp}
                         </td>
-                        <td className="px-4 py-3.5 text-center font-mono text-base font-extrabold">
+                        <td className="px-4 py-2.5 text-center font-mono font-bold">
                           {entry.total_score}
                         </td>
-                        <td className="px-4 py-3.5">
-                          {entry.is_passed ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                              <CheckCircle2 className="h-3.5 w-3.5" /> Lulus
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-300">
-                              <XCircle className="h-3.5 w-3.5" /> Belum
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 text-xs text-zinc-500">
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" />
-                            {formatDurationReadable(entry.duration_seconds)}
+                        <td className="px-4 py-2.5 text-xs font-semibold">
+                          <span
+                            className={
+                              entry.is_passed
+                                ? "text-emerald-700"
+                                : "text-red-600"
+                            }
+                          >
+                            {entry.is_passed ? "Lulus" : "Belum"}
                           </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-xs text-slate-500">
+                          {formatDurationReadable(entry.duration_seconds)}
                         </td>
                       </tr>
                     );

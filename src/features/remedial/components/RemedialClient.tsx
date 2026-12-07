@@ -2,15 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  ClipboardCheck,
-  RotateCcw,
-  Sparkles,
-  XCircle,
-} from "lucide-react";
 import type { SubtestCode } from "@/config/exam-rules";
 import { useCatExamStore, useIsHydrated } from "@/features/cat-engine/store";
 import { cn } from "@/lib/utils";
@@ -47,12 +38,10 @@ export function RemedialClient() {
   );
   const [sessionMasteredCount, setSessionMasteredCount] = useState(0);
 
-  // Kumpulkan semua soal unik yang masih lemah dari riwayat percobaan (hasil terbaru menang)
   const weakPool = useMemo(() => {
     if (!hydrated) return [] as QuestionReviewItem[];
 
     const latestByQuestionId = new Map<string, QuestionReviewItem>();
-    // completedAttempts diurutkan terbaru -> terlama, jadi yang pertama ditemui adalah yang terbaru
     for (const attempt of completedAttempts) {
       for (const item of attempt.reviewItems) {
         if (!latestByQuestionId.has(item.questionId)) {
@@ -120,7 +109,6 @@ export function RemedialClient() {
     if (isNowMastered) {
       markRemedialMastered(activeItem.questionId);
       setSessionMasteredCount((n) => n + 1);
-      // Karena item keluar dari pool, indeks tetap agar langsung menunjuk soal berikutnya
     } else {
       setCursorIndex((idx) => idx + 1);
     }
@@ -128,8 +116,8 @@ export function RemedialClient() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 text-sm text-zinc-500 dark:bg-zinc-950">
-        Memuat daftar soal remedial...
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
+        Memuat remedial...
       </div>
     );
   }
@@ -145,185 +133,146 @@ export function RemedialClient() {
     : false;
 
   return (
-    <main className="min-h-screen bg-zinc-50 px-4 py-8 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Beranda CATSimulasi
-          </Link>
-
-          {masteredRemedialIds.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                resetRemedialMastered();
-                setCursorIndex(0);
-                setChosenOriginalKey(null);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset Status Tuntas ({masteredRemedialIds.length})
-            </button>
-          )}
-        </div>
-
-        {/* Header */}
-        <section className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-6 dark:border-amber-900 dark:from-amber-950/40 dark:to-zinc-900">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+      <div className="mx-auto max-w-3xl space-y-5">
+        {/* Header Ringkas */}
+        <section className="rounded-lg border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                Mode Remedial Otomatis
-              </span>
-              <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
-                Ulang Khusus Soal yang Pernah Salah
+              <h1 className="text-xl font-bold text-slate-900">
+                Mode Remedial (Soal Salah)
               </h1>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                Fokus menuntaskan soal TWK/TIU yang salah dan TKP dengan skor di
-                bawah 4. Jawab benar sekali untuk menandainya{" "}
-                <strong>Tuntas</strong>.
+              <p className="mt-1 text-xs text-slate-600">
+                Ulang khusus soal TWK/TIU yang salah dan TKP di bawah 4 sampai
+                berstatus Tuntas.
               </p>
             </div>
-
-            <div className="flex gap-2">
-              <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-center dark:border-zinc-800 dark:bg-zinc-950">
-                <div className="text-xs text-zinc-500">Tersisa</div>
-                <div className="font-mono text-xl font-extrabold text-amber-600">
+            <div className="flex items-center gap-4 text-xs">
+              <div>
+                <div className="text-slate-500">Tersisa</div>
+                <div className="font-mono text-lg font-bold text-amber-700">
                   {weakPool.length}
                 </div>
               </div>
-              <div className="rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-center dark:border-zinc-800 dark:bg-zinc-950">
-                <div className="text-xs text-zinc-500">Tuntas</div>
-                <div className="font-mono text-xl font-extrabold text-emerald-600">
+              <div>
+                <div className="text-slate-500">Tuntas</div>
+                <div className="font-mono text-lg font-bold text-emerald-700">
                   {masteredRemedialIds.length}
                 </div>
               </div>
             </div>
           </div>
 
-          {weakPool.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {(["ALL", "TWK", "TIU", "TKP"] as const).map((sub) => (
+          {(weakPool.length > 0 || masteredRemedialIds.length > 0) && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+              <div className="flex flex-wrap gap-1.5">
+                {(["ALL", "TWK", "TIU", "TKP"] as const).map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => {
+                      setFilterSubtest(sub);
+                      setCursorIndex(0);
+                      setChosenOriginalKey(null);
+                    }}
+                    className={cn(
+                      "rounded-md border px-2.5 py-1 text-xs font-medium",
+                      filterSubtest === sub
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    )}
+                  >
+                    {sub === "ALL"
+                      ? `Semua (${weakPool.length})`
+                      : `${sub} (${counts[sub]})`}
+                  </button>
+                ))}
+              </div>
+
+              {masteredRemedialIds.length > 0 && (
                 <button
-                  key={sub}
                   type="button"
                   onClick={() => {
-                    setFilterSubtest(sub);
+                    resetRemedialMastered();
                     setCursorIndex(0);
                     setChosenOriginalKey(null);
                   }}
-                  className={cn(
-                    "rounded-xl px-3.5 py-1.5 text-xs font-semibold transition",
-                    filterSubtest === sub
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                      : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
-                  )}
+                  className="text-xs font-medium text-slate-500 hover:text-slate-900"
                 >
-                  {sub === "ALL"
-                    ? `Semua (${weakPool.length})`
-                    : `${sub} (${counts[sub]})`}
+                  Reset Tuntas
                 </button>
-              ))}
+              )}
             </div>
           )}
         </section>
 
-        {/* Empty / Completed State */}
         {completedAttempts.length === 0 ? (
-          <section className="space-y-4 rounded-3xl border border-zinc-200 bg-white p-10 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-            <Sparkles className="mx-auto h-10 w-10 text-emerald-600" />
-            <h2 className="text-xl font-bold">Belum Ada Riwayat Ujian</h2>
-            <p className="mx-auto max-w-md text-sm text-zinc-600 dark:text-zinc-400">
-              Kerjakan minimal 1 paket tryout (bisa mulai dari Simulasi Cepat 15
-              soal). Soal-soal yang belum tepat akan otomatis terkumpul di sini
-              untuk dilatih ulang.
+          <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-6 text-center">
+            <h2 className="text-base font-bold text-slate-900">
+              Belum Ada Riwayat Tryout
+            </h2>
+            <p className="text-sm text-slate-600">
+              Kerjakan minimal 1 tryout dulu. Soal yang keliru otomatis masuk ke
+              halaman ini.
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <div className="flex justify-center gap-2 pt-1">
               <Link
                 href="/tryout/skd-mini-15"
-                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
               >
-                Mulai Simulasi Cepat (15 Soal)
+                Pemanasan 15 Soal
               </Link>
               <Link
-                href="/drill"
-                className="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-bold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                href="/tryout/skd-paket-1"
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
-                Buka Hub Latihan
+                Tryout 110 Soal
               </Link>
             </div>
           </section>
         ) : !activeItem ? (
-          <section className="space-y-4 rounded-3xl border border-emerald-200 bg-emerald-50/60 p-10 text-center dark:border-emerald-900 dark:bg-emerald-950/30">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-            <h2 className="text-xl font-extrabold text-emerald-900 dark:text-emerald-200">
-              Semua Soal Remedial di Kategori Ini Sudah Tuntas!
+          <section className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50 p-6 text-center">
+            <h2 className="text-base font-bold text-emerald-900">
+              Semua Soal Remedial Sudah Tuntas
             </h2>
-            <p className="mx-auto max-w-md text-sm text-emerald-800 dark:text-emerald-300">
-              Mantap! Kamu sudah menuntaskan soal-soal lemahmu. Siap mencoba
-              tryout ulang untuk menguji peningkatan skormu?
+            <p className="text-sm text-emerald-800">
+              Silakan ulangi tryout untuk menguji kenaikan skormu.
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Link
-                href="/tryout/skd-paket-1"
-                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
-              >
-                Ulangi Tryout SKD Penuh
-              </Link>
-              <Link
-                href="/drill/tiu-unlimited"
-                className="rounded-xl border border-emerald-300 bg-white px-5 py-2.5 text-sm font-bold text-emerald-800 hover:bg-emerald-50 dark:border-emerald-800 dark:bg-zinc-900 dark:text-emerald-300"
-              >
-                Latihan TIU Tanpa Batas
-              </Link>
-            </div>
+            <Link
+              href="/tryout/skd-paket-1"
+              className="inline-block rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+            >
+              Ulangi Tryout SKD
+            </Link>
           </section>
         ) : (
-          <section className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4 dark:border-zinc-800">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-lg bg-zinc-900 px-2.5 py-1 font-bold text-white dark:bg-zinc-100 dark:text-zinc-900">
-                  Soal {safeIndex + 1} / {filteredPool.length}
-                </span>
-                <span className="rounded-lg bg-amber-100 px-2.5 py-1 font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                  {activeItem.subtest} · {activeItem.topic}
-                </span>
-              </div>
-
+          <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-xs">
+              <span className="font-semibold text-slate-700">
+                Soal {safeIndex + 1}/{filteredPool.length} ·{" "}
+                <strong className="text-blue-700">{activeItem.subtest}</strong>{" "}
+                ({activeItem.topic})
+              </span>
               {chosenOriginalKey && (
                 <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold",
+                  className={
                     isChosenOptimal
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                      : "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
-                  )}
+                      ? "font-bold text-emerald-700"
+                      : "font-bold text-red-600"
+                  }
                 >
-                  {isChosenOptimal ? (
-                    <>
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Tuntas! (+
-                      {chosenScore} poin)
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="h-3.5 w-3.5" /> Belum Optimal (+
-                      {chosenScore} poin)
-                    </>
-                  )}
+                  {isChosenOptimal
+                    ? `Tuntas (+${chosenScore})`
+                    : `Belum Optimal (+${chosenScore})`}
                 </span>
               )}
             </div>
 
-            <p className="mt-5 whitespace-pre-line text-base leading-relaxed font-medium sm:text-lg">
+            <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-900 sm:text-base">
               {activeItem.stem}
             </p>
 
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-4 space-y-2">
               {displayOptions.map((opt) => {
                 const pts = activeItem.optionScores[opt.originalKey] ?? 0;
                 const isSelected = chosenOriginalKey === opt.originalKey;
@@ -337,45 +286,22 @@ export function RemedialClient() {
                     disabled={Boolean(chosenOriginalKey)}
                     onClick={() => handleAnswer(opt.originalKey)}
                     className={cn(
-                      "flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left transition",
+                      "flex w-full items-start justify-between gap-3 rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors",
                       chosenOriginalKey
                         ? isBest
-                          ? "border-emerald-500 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950/50"
+                          ? "border-emerald-400 bg-emerald-50 text-slate-900"
                           : isSelected
-                            ? "border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/50"
-                            : "border-zinc-100 bg-zinc-50/50 opacity-70 dark:border-zinc-800 dark:bg-zinc-950/30"
-                        : "border-zinc-200 bg-white hover:border-amber-400 hover:bg-amber-50/40 dark:border-zinc-800 dark:bg-zinc-950/40"
+                            ? "border-red-300 bg-red-50 text-slate-900"
+                            : "border-slate-200 bg-white text-slate-500"
+                        : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
                     )}
                   >
-                    <div className="flex items-start gap-3">
-                      <span
-                        className={cn(
-                          "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
-                          chosenOriginalKey && isBest
-                            ? "bg-emerald-600 text-white"
-                            : chosenOriginalKey && isSelected
-                              ? "bg-rose-600 text-white"
-                              : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                        )}
-                      >
-                        {opt.displayKey}
-                      </span>
-                      <span className="text-sm leading-relaxed sm:text-base">
-                        {opt.text}
-                      </span>
+                    <div className="flex items-start gap-2.5">
+                      <span className="font-semibold">{opt.displayKey}.</span>
+                      <span>{opt.text}</span>
                     </div>
-
                     {chosenOriginalKey && (
-                      <span
-                        className={cn(
-                          "shrink-0 rounded px-2 py-0.5 text-xs font-bold",
-                          pts === 5
-                            ? "bg-emerald-600 text-white"
-                            : pts > 0
-                              ? "bg-amber-200 text-amber-900 dark:bg-amber-900 dark:text-amber-100"
-                              : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
-                        )}
-                      >
+                      <span className="shrink-0 font-mono text-xs font-semibold text-slate-600">
                         +{pts}
                       </span>
                     )}
@@ -385,29 +311,25 @@ export function RemedialClient() {
             </div>
 
             {chosenOriginalKey && (
-              <div className="mt-6 space-y-4">
-                <div className="rounded-2xl bg-zinc-50 p-4 text-sm leading-relaxed text-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
-                  <div className="mb-1 text-xs font-bold tracking-wide text-zinc-500 uppercase">
-                    Pembahasan
-                  </div>
-                  <p>{activeItem.explanation}</p>
+              <div className="mt-5 space-y-4">
+                <div className="rounded-md bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-700">
+                  <strong className="text-slate-900">Pembahasan: </strong>
+                  {activeItem.explanation}
                   {activeItem.referenceSource && (
-                    <p className="mt-2 text-xs text-zinc-500">
-                      Rujukan: {activeItem.referenceSource}
-                    </p>
+                    <div className="mt-1 text-slate-500">
+                      Sumber: {activeItem.referenceSource}
+                    </div>
                   )}
                 </div>
-
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
+                    className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
                   >
                     {isChosenOptimal
                       ? "Tandai Tuntas & Lanjut"
-                      : "Simpan di Antrean & Lanjut"}
-                    <ArrowRight className="h-4 w-4" />
+                      : "Simpan & Lanjut"}
                   </button>
                 </div>
               </div>

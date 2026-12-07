@@ -2,15 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  CheckCircle2,
-  CloudUpload,
-  Loader2,
-  LogIn,
-  LogOut,
-  ShieldCheck,
-  UserCheck,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCatExamStore, useIsHydrated } from "@/features/cat-engine/store";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -107,7 +99,7 @@ export function AuthClient() {
           password,
         });
         if (error) throw error;
-        setMessage({ type: "success", text: "Berhasil masuk ke akun kamu!" });
+        setMessage({ type: "success", text: "Berhasil masuk." });
         await refreshProfile();
       } else {
         const { error } = await supabase.auth.signUp({
@@ -121,14 +113,14 @@ export function AuthClient() {
         if (error) throw error;
         setMessage({
           type: "success",
-          text: "Pendaftaran berhasil! Cek inbox email untuk verifikasi (atau langsung login jika auto-confirm aktif).",
+          text: "Pendaftaran berhasil. Cek email untuk verifikasi jika diminta.",
         });
         await refreshProfile();
       }
     } catch (err) {
       setMessage({
         type: "error",
-        text: err instanceof Error ? err.message : "Gagal memproses autentikasi.",
+        text: err instanceof Error ? err.message : "Gagal memproses login.",
       });
     } finally {
       setSubmitting(false);
@@ -172,7 +164,7 @@ export function AuthClient() {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? "Gagal memperbarui profil.");
-      setMessage({ type: "success", text: "Profil berhasil diperbarui!" });
+      setMessage({ type: "success", text: "Profil disimpan." });
       await refreshProfile();
     } catch (err) {
       setMessage({
@@ -228,7 +220,7 @@ export function AuthClient() {
     if (!supabaseEnabled) return;
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
-    setMessage({ type: "success", text: "Berhasil keluar dari akun." });
+    setMessage({ type: "success", text: "Berhasil keluar." });
     await refreshProfile();
   }
 
@@ -237,145 +229,97 @@ export function AuthClient() {
     : 0;
 
   return (
-    <main className="min-h-screen bg-zinc-50 px-4 py-10 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <div className="mx-auto max-w-xl space-y-6">
-        <div className="space-y-2 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Akun Opsional &amp; Cloud Sync
-          </span>
-          <h1 className="text-3xl font-extrabold tracking-tight">
-            Akun Pejuang ASN
-          </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Login bersifat opsional — gunakan untuk menyimpan progres lintas
-            perangkat dan masuk ke <strong>Leaderboard Nasional</strong>.
+    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+      <div className="mx-auto max-w-md space-y-5">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Akun</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Login bersifat opsional untuk sinkronisasi riwayat dan papan
+            peringkat.
           </p>
         </div>
 
         {loadingProfile ? (
-          <div className="flex items-center justify-center rounded-3xl border border-zinc-200 bg-white p-12 text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-emerald-600" />
-            Memeriksa status sesi...
+          <div className="flex items-center justify-center rounded-lg border border-slate-200 bg-white p-8 text-sm text-slate-500">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Memuat...
           </div>
         ) : !supabaseEnabled || !sessionState?.configured ? (
-          <section className="space-y-4 rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/40">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-              <div className="text-sm">
-                <div className="font-bold text-emerald-900 dark:text-emerald-200">
-                  Mode Tamu Aktif &amp; 100% Berfungsi Penuh
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
-                  Seluruh fitur tryout 110 soal, TIU Tanpa Batas, Mode Remedial,
-                  dan Dashboard Analitik sudah berjalan penuh menggunakan
-                  penyimpanan lokal perangkatmu.
-                </p>
+          <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+            <div className="font-semibold text-slate-900">
+              Mode Lokal Sedang Aktif
+            </div>
+            <p className="text-xs leading-relaxed text-slate-600">
+              Seluruh tryout, TIU tanpa batas, remedial, dan analitik sudah bisa
+              digunakan langsung tanpa login. Riwayat tersimpan di browser ini.
+            </p>
+            <div className="rounded-md bg-slate-50 p-3 text-xs text-slate-600">
+              <div className="font-semibold text-slate-800">
+                Aktivasi Supabase (Admin):
               </div>
-            </div>
-
-            <div className="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
-              <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-                Untuk mengaktifkan Login &amp; Leaderboard Cloud (Admin):
+              <p className="mt-1">
+                Jalankan{" "}
+                <code>supabase/migrations/0001_initial_schema.sql</code> dan isi{" "}
+                <code>NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
+                <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, serta{" "}
+                <code>SUPABASE_SERVICE_ROLE_KEY</code> di Vercel.
               </p>
-              <ol className="list-decimal space-y-1 pl-4">
-                <li>
-                  Jalankan migrasi{" "}
-                  <code className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">
-                    supabase/migrations/0001_initial_schema.sql
-                  </code>{" "}
-                  di Supabase SQL Editor.
-                </li>
-                <li>
-                  Tambahkan{" "}
-                  <code className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">
-                    NEXT_PUBLIC_SUPABASE_URL
-                  </code>
-                  ,{" "}
-                  <code className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">
-                    NEXT_PUBLIC_SUPABASE_ANON_KEY
-                  </code>
-                  , dan{" "}
-                  <code className="rounded bg-zinc-100 px-1 py-0.5 dark:bg-zinc-800">
-                    SUPABASE_SERVICE_ROLE_KEY
-                  </code>{" "}
-                  di Vercel Environment Variables.
-                </li>
-              </ol>
             </div>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/analytics"
-                className="rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
-              >
-                Buka Analitik Lokal
-              </Link>
+            <div className="flex gap-2">
               <Link
                 href="/tryout/skd-paket-1"
-                className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
+                className="rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
               >
-                Mulai Tryout Sekarang
+                Mulai Tryout
+              </Link>
+              <Link
+                href="/analytics"
+                className="rounded-md border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Lihat Analitik
               </Link>
             </div>
           </section>
         ) : sessionState.user ? (
-          <section className="space-y-6 rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-center justify-between gap-3 border-b border-zinc-100 pb-4 dark:border-zinc-800">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-                  <UserCheck className="h-5 w-5" />
+          <section className="space-y-5 rounded-lg border border-slate-200 bg-white p-5">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <div className="font-bold text-slate-900">
+                  {sessionState.profile?.display_name ?? "Pejuang ASN"}
                 </div>
-                <div>
-                  <div className="font-bold">
-                    {sessionState.profile?.display_name ?? "Pejuang ASN"}
-                  </div>
-                  <div className="text-xs text-zinc-500">
-                    {sessionState.user.email}
-                  </div>
+                <div className="text-xs text-slate-500">
+                  {sessionState.user.email}
                 </div>
               </div>
-
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
+                className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                <LogOut className="h-3.5 w-3.5" />
                 Keluar
               </button>
             </div>
 
             {unsyncedLocalCount > 0 && (
-              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center dark:border-emerald-900 dark:bg-emerald-950/40">
-                <div className="text-xs">
-                  <div className="font-bold text-emerald-900 dark:text-emerald-200">
-                    {unsyncedLocalCount} riwayat lokal siap disinkronkan
-                  </div>
-                  <p className="text-emerald-800 dark:text-emerald-300">
-                    Pindahkan skor mode tamu ke akun cloud &amp; Leaderboard.
-                  </p>
-                </div>
+              <div className="flex items-center justify-between gap-3 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs">
+                <span className="text-slate-800">
+                  {unsyncedLocalCount} riwayat lokal belum diunggah.
+                </span>
                 <button
                   type="button"
                   disabled={syncing}
                   onClick={() => void handleSyncGuestHistory()}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                  className="shrink-0 rounded-md bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
                 >
-                  {syncing ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <CloudUpload className="h-3.5 w-3.5" />
-                  )}
-                  Sinkronkan
+                  {syncing ? "Menyinkronkan..." : "Sinkronkan"}
                 </button>
               </div>
             )}
 
-            <form onSubmit={handleSaveProfile} className="space-y-4">
+            <form onSubmit={handleSaveProfile} className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                  Nama Tampilan (Leaderboard)
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Nama Tampilan
                 </label>
                 <input
                   type="text"
@@ -384,57 +328,54 @@ export function AuthClient() {
                   maxLength={50}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-zinc-700 dark:text-zinc-300">
-                  Target Instansi / Formasi (Opsional)
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Target Formasi (Opsional)
                 </label>
                 <input
                   type="text"
                   maxLength={100}
-                  placeholder="Contoh: Analis Kebijakan Kemenkeu"
                   value={targetFormation}
                   onChange={(e) => setTargetFormation(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
                 />
               </div>
-
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
+                className="rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
               >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Simpan Profil
               </button>
             </form>
 
             {message && (
-              <div
+              <p
                 className={cn(
-                  "rounded-xl p-3 text-xs font-medium",
+                  "text-xs font-medium",
                   message.type === "success"
-                    ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                    : "bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                    ? "text-emerald-700"
+                    : "text-red-600"
                 )}
               >
                 {message.text}
-              </div>
+              </p>
             )}
           </section>
         ) : (
-          <section className="space-y-5 rounded-3xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-950">
+          <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
+            <div className="grid grid-cols-2 gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setAuthMode("login")}
                 className={cn(
-                  "rounded-lg py-2 text-xs font-bold transition",
+                  "rounded py-1.5 font-semibold",
                   authMode === "login"
-                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-800 dark:text-zinc-100"
-                    : "text-zinc-500"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-500"
                 )}
               >
                 Masuk
@@ -443,99 +384,89 @@ export function AuthClient() {
                 type="button"
                 onClick={() => setAuthMode("register")}
                 className={cn(
-                  "rounded-lg py-2 text-xs font-bold transition",
+                  "rounded py-1.5 font-semibold",
                   authMode === "register"
-                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-800 dark:text-zinc-100"
-                    : "text-zinc-500"
+                    ? "bg-white text-slate-900 shadow-2xs"
+                    : "text-slate-500"
                 )}
               >
-                Daftar Baru
+                Daftar
               </button>
             </div>
 
-            <form onSubmit={handleEmailAuth} className="space-y-4">
+            <form onSubmit={handleEmailAuth} className="space-y-3">
               {authMode === "register" && (
                 <div>
-                  <label className="mb-1 block text-xs font-bold">
-                    Nama Tampilan
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Nama
                   </label>
                   <input
                     type="text"
                     required
                     minLength={2}
-                    placeholder="Contoh: Budi Pejuang NIP"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950"
+                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
                   />
                 </div>
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-bold">Email</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Email
+                </label>
                 <input
                   type="email"
                   required
-                  placeholder="nama@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold">
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
                   Kata Sandi
                 </label>
                 <input
                   type="password"
                   required
                   minLength={6}
-                  placeholder="Minimal 6 karakter"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-950"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="w-full rounded-md bg-blue-700 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
               >
-                {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <LogIn className="h-4 w-4" />
-                )}
-                {authMode === "login" ? "Masuk dengan Email" : "Daftar Akun"}
+                {authMode === "login" ? "Masuk" : "Daftar"}
               </button>
             </form>
-
-            <div className="relative text-center text-xs text-zinc-400">
-              <span className="bg-white px-2 dark:bg-zinc-900">atau</span>
-            </div>
 
             <button
               type="button"
               disabled={submitting}
               onClick={() => void handleGoogleLogin()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="w-full rounded-md border border-slate-300 bg-white py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              Lanjutkan dengan Google
+              Masuk dengan Google
             </button>
 
             {message && (
-              <div
+              <p
                 className={cn(
-                  "rounded-xl p-3 text-xs font-medium",
+                  "text-xs font-medium",
                   message.type === "success"
-                    ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                    : "bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                    ? "text-emerald-700"
+                    : "text-red-600"
                 )}
               >
                 {message.text}
-              </div>
+              </p>
             )}
           </section>
         )}
