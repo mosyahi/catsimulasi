@@ -84,9 +84,10 @@ src/
 └── types/                            # Tipe TypeScript & skema validasi Zod
 supabase/
 └── migrations/
-    ├── 0001_initial_schema.sql       # Tabel utama, RLS anti-curang & RPC leaderboard
-    ├── 0002_harden_rls_and_indexes.sql # Penguatan keamanan RLS & indeks foreign key
-    └── 0003_live_stats.sql           # Tabel & RPC statistik live (online, pengguna, submit)
+    ├── 0001_initial_schema.sql          # Tabel utama, RLS anti-curang & RPC leaderboard
+    ├── 0002_harden_rls_and_indexes.sql  # Penguatan keamanan RLS & indeks foreign key
+    ├── 0003_live_stats.sql              # Tabel & RPC statistik live (online, pengguna, submit)
+    └── 0004_fix_auth_trigger_grants.sql # Izin trigger pendaftaran akun untuk supabase_auth_admin
 ```
 
 ## Menjalankan Secara Lokal
@@ -104,7 +105,7 @@ supabase/
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `CRON_SECRET`
-3. **Terapkan migrasi database Supabase** (berurutan `0001` → `0002` → `0003`) di Supabase SQL Editor atau melalui Supabase CLI.
+3. **Terapkan migrasi database Supabase** (berurutan `0001` → `0002` → `0003` → `0004`) di Supabase SQL Editor atau melalui Supabase CLI.
 4. **Jalankan development server:**
    ```bash
    npm run dev
