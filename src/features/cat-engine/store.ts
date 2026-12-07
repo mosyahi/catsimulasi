@@ -33,6 +33,8 @@ export interface ActiveExamSession {
 interface CatExamState {
   activeSession: ActiveExamSession | null;
   completedAttempts: SubmitExamResponse[];
+  masteredRemedialIds: string[];
+  tiuBestStreak: number;
   startSession: (session: Omit<ActiveExamSession, "answers" | "flaggedIds" | "currentIndex">) => void;
   selectAnswer: (questionId: string, originalKey: OptionKey) => void;
   clearAnswer: (questionId: string) => void;
@@ -40,6 +42,9 @@ interface CatExamState {
   setCurrentIndex: (index: number) => void;
   clearActiveSession: () => void;
   saveCompletedAttempt: (attempt: SubmitExamResponse) => void;
+  markRemedialMastered: (questionId: string) => void;
+  resetRemedialMastered: () => void;
+  updateTiuBestStreak: (streak: number) => void;
   clearHistory: () => void;
 }
 
@@ -48,6 +53,8 @@ export const useCatExamStore = create<CatExamState>()(
     (set) => ({
       activeSession: null,
       completedAttempts: [],
+      masteredRemedialIds: [],
+      tiuBestStreak: 0,
 
       startSession: (session) =>
         set({
@@ -116,12 +123,34 @@ export const useCatExamStore = create<CatExamState>()(
       clearActiveSession: () => set({ activeSession: null }),
 
       saveCompletedAttempt: (attempt) =>
+        set((state) => {
+          // Soal yang kembali salah pada percobaan baru dikeluarkan dari daftar mastered
+          const newWrongSet = new Set(attempt.report.wrongQuestionIds);
+          return {
+            activeSession: null,
+            completedAttempts: [attempt, ...state.completedAttempts].slice(0, 25),
+            masteredRemedialIds: state.masteredRemedialIds.filter(
+              (id) => !newWrongSet.has(id)
+            ),
+          };
+        }),
+
+      markRemedialMastered: (questionId) =>
         set((state) => ({
-          activeSession: null,
-          completedAttempts: [attempt, ...state.completedAttempts].slice(0, 25),
+          masteredRemedialIds: state.masteredRemedialIds.includes(questionId)
+            ? state.masteredRemedialIds
+            : [...state.masteredRemedialIds, questionId],
         })),
 
-      clearHistory: () => set({ completedAttempts: [] }),
+      resetRemedialMastered: () => set({ masteredRemedialIds: [] }),
+
+      updateTiuBestStreak: (streak) =>
+        set((state) => ({
+          tiuBestStreak: Math.max(state.tiuBestStreak, streak),
+        })),
+
+      clearHistory: () =>
+        set({ completedAttempts: [], masteredRemedialIds: [] }),
     }),
     {
       name: "catsimulasi-exam-store-v1",

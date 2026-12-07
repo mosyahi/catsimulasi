@@ -116,7 +116,7 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
       min: report.minTkp,
       passed: report.passedTkp,
     },
-  ];
+  ].filter((sub) => sub.max > 0);
 
   return (
     <main className="min-h-screen bg-zinc-50 px-4 py-8 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
@@ -131,13 +131,23 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
             Beranda CATSimulasi
           </Link>
 
-          <Link
-            href={`/tryout/${packageSlug}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
-          >
-            <RotateCcw className="h-4 w-4" />
-            Ulangi Tryout (Soal Diacak)
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {report.wrongQuestionIds.length > 0 && (
+              <Link
+                href="/remedial"
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+              >
+                Remedial ({report.wrongQuestionIds.length} Soal)
+              </Link>
+            )}
+            <Link
+              href={`/tryout/${packageSlug}`}
+              className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Ulangi Tryout (Soal Diacak)
+            </Link>
+          </div>
         </div>
 
         {/* Hero Status Banner */}
