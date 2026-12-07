@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserCircle2 } from "lucide-react";
 import { useCatExamStore, useIsHydrated } from "@/features/cat-engine/store";
 import { cn } from "@/lib/utils";
 
@@ -46,23 +45,16 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/90">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-extrabold text-white">
-            CAT
-          </div>
-          <div className="hidden md:block">
-            <div className="text-base font-bold leading-none text-zinc-900 dark:text-zinc-100">
-              CATSimulasi
-            </div>
-            <div className="text-[11px] text-zinc-500">
-              Simulasi SKD CPNS Indonesia
-            </div>
-          </div>
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4">
+        <Link
+          href="/"
+          className="shrink-0 py-3.5 text-base font-bold tracking-tight text-slate-900"
+        >
+          CATSimulasi
         </Link>
 
-        <nav className="flex items-center gap-1 overflow-x-auto py-0.5 sm:gap-1.5">
+        <nav className="flex items-center gap-1 overflow-x-auto sm:gap-2">
           {links.map((link) => {
             const active =
               link.href === "/"
@@ -74,15 +66,15 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 sm:text-sm",
+                  "inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-3.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                    ? "border-blue-700 text-blue-700"
+                    : "border-transparent text-slate-600 hover:text-slate-900"
                 )}
               >
                 <span>{link.label}</span>
                 {typeof link.badge === "number" && link.badge > 0 && (
-                  <span className="rounded-full bg-amber-500 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                  <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
                     {link.badge}
                   </span>
                 )}
@@ -94,14 +86,13 @@ export function Navbar() {
         <Link
           href="/auth"
           className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition sm:text-sm",
+            "shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm",
             pathname.startsWith("/auth")
-              ? "border-emerald-600 bg-emerald-600 text-white"
-              : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+              ? "border-blue-700 bg-blue-700 text-white"
+              : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
           )}
         >
-          <UserCircle2 className="h-4 w-4" />
-          <span className="hidden sm:inline">Akun</span>
+          Akun
         </Link>
       </div>
     </header>

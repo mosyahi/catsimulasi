@@ -3,21 +3,11 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import {
-  Award,
-  BarChart3,
-  CheckCircle2,
-  Flame,
-  History,
-  Sparkles,
-  TrendingUp,
-  XCircle,
-} from "lucide-react";
-import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -26,7 +16,6 @@ import {
 import type { SubtestCode } from "@/config/exam-rules";
 import { formatDateId } from "@/features/cat-engine/format";
 import { useCatExamStore, useIsHydrated } from "@/features/cat-engine/store";
-import { cn } from "@/lib/utils";
 
 export function AnalyticsClient() {
   const hydrated = useIsHydrated();
@@ -43,25 +32,18 @@ export function AnalyticsClient() {
     const passedCount = chronological.filter((a) => a.report.isPassed).length;
     const passRate = Math.round((passedCount / totalAttempts) * 100);
 
-    const trendData = chronological.map((attempt, idx) => {
-      const pct = Math.round(
+    const trendData = chronological.map((attempt, idx) => ({
+      label: `#${idx + 1}`,
+      persentase: Math.round(
         (attempt.report.totalScore / Math.max(1, attempt.report.maxTotal)) * 100
-      );
-      return {
-        label: `#${idx + 1}`,
-        title: attempt.packageTitle,
-        totalScore: attempt.report.totalScore,
-        maxTotal: attempt.report.maxTotal,
-        persentase: pct,
-      };
-    });
+      ),
+    }));
 
     const bestPct = Math.max(...trendData.map((d) => d.persentase));
     const bestFullSkd = chronological
       .filter((a) => a.report.maxTotal >= 500)
       .reduce((max, a) => Math.max(max, a.report.totalScore), 0);
 
-    // Rata-rata penguasaan per subtes (%)
     const subTotals: Record<SubtestCode, { earned: number; max: number }> = {
       TWK: { earned: 0, max: 0 },
       TIU: { earned: 0, max: 0 },
@@ -128,194 +110,123 @@ export function AnalyticsClient() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 text-sm text-zinc-500 dark:bg-zinc-950">
-        Memuat dashboard analitik...
+      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
+        Memuat analitik...
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-zinc-50 px-4 py-8 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <div className="mx-auto max-w-6xl space-y-8">
-        {/* Header */}
-        <section className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <BarChart3 className="h-3.5 w-3.5" />
-              Analitik Perkembangan Belajar
-            </span>
-            <h1 className="text-3xl font-extrabold tracking-tight">
-              Dashboard Progres Pejuang ASN
+    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">
+              Analitik Perkembangan
             </h1>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Pantau tren kenaikan skor, tingkat kelulusan Passing Grade, serta
-              topik yang paling perlu dipoles.
+            <p className="mt-1 text-sm text-slate-600">
+              Ringkasan progres nilai dan topik yang perlu diperbaiki.
             </p>
           </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/remedial"
-              className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
-            >
-              Mode Remedial
-            </Link>
-            <Link
-              href="/tryout/skd-paket-1"
-              className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
-            >
-              Mulai Tryout Baru
-            </Link>
-          </div>
-        </section>
+          <Link
+            href="/tryout/skd-paket-1"
+            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            Mulai Tryout
+          </Link>
+        </div>
 
         {!summary ? (
-          <section className="space-y-4 rounded-3xl border border-zinc-200 bg-white p-10 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-            <Sparkles className="mx-auto h-10 w-10 text-emerald-600" />
-            <h2 className="text-xl font-bold">Belum Ada Data Analitik</h2>
-            <p className="mx-auto max-w-md text-sm text-zinc-600 dark:text-zinc-400">
-              Selesaikan minimal 1 sesi tryout (misal Pemanasan Cepat 15 soal
-              atau Tryout Penuh 110 soal) agar grafik perkembangan dan peta
-              kekuatan topikmu muncul di sini.
+          <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-6 text-center">
+            <h2 className="text-base font-bold">Belum Ada Data Tryout</h2>
+            <p className="text-sm text-slate-600">
+              Selesaikan minimal 1 simulasi agar grafik perkembangan muncul di
+              halaman ini.
             </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <div className="flex justify-center gap-2 pt-1">
               <Link
                 href="/tryout/skd-mini-15"
-                className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
               >
-                Coba Pemanasan 15 Soal
+                Pemanasan 15 Soal
               </Link>
               <Link
                 href="/tryout/skd-paket-1"
-                className="rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-bold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
-                Tryout Penuh 110 Soal
+                Tryout 110 Soal
               </Link>
             </div>
           </section>
         ) : (
           <>
-            {/* KPI Grid */}
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between text-xs text-zinc-500">
-                  <span>Total Tryout Selesai</span>
-                  <History className="h-4 w-4 text-zinc-400" />
-                </div>
-                <div className="mt-2 text-3xl font-extrabold">
+            {/* 4 Statistik Singkat */}
+            <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="text-xs text-slate-500">Total Sesi</div>
+                <div className="mt-1 font-mono text-2xl font-bold">
                   {summary.totalAttempts}
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  {summary.passedCount} sesi memenuhi Passing Grade
-                </p>
               </div>
-
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between text-xs text-zinc-500">
-                  <span>Tingkat Lulus PG</span>
-                  <TrendingUp className="h-4 w-4 text-emerald-600" />
-                </div>
-                <div className="mt-2 text-3xl font-extrabold text-emerald-600">
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="text-xs text-slate-500">Lulus PG</div>
+                <div className="mt-1 font-mono text-2xl font-bold text-emerald-700">
                   {summary.passRate}%
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Konsistensi kelulusan seluruh percobaan
-                </p>
               </div>
-
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between text-xs text-zinc-500">
-                  <span>Skor / Akurasi Terbaik</span>
-                  <Award className="h-4 w-4 text-amber-500" />
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="text-xs text-slate-500">
+                  {summary.bestFullSkd > 0 ? "Skor SKD Tertinggi" : "Capaian Tertinggi"}
                 </div>
-                <div className="mt-2 text-3xl font-extrabold">
+                <div className="mt-1 font-mono text-2xl font-bold">
                   {summary.bestFullSkd > 0
-                    ? `${summary.bestFullSkd}`
+                    ? summary.bestFullSkd
                     : `${summary.bestPct}%`}
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  {summary.bestFullSkd > 0
-                    ? `Tertinggi SKD Penuh (maks 550) · Akurasi puncak ${summary.bestPct}%`
-                    : "Persentase skor tertinggi dari sesi latihan"}
-                </p>
               </div>
-
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between text-xs text-zinc-500">
-                  <span>Rekor Streak TIU</span>
-                  <Flame className="h-4 w-4 text-purple-600" />
-                </div>
-                <div className="mt-2 text-3xl font-extrabold text-purple-600">
+              <div className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="text-xs text-slate-500">Rekor Streak TIU</div>
+                <div className="mt-1 font-mono text-2xl font-bold">
                   {tiuBestStreak}
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Jawaban benar beruntun di TIU Unlimited
-                </p>
               </div>
             </section>
 
-            {/* Charts Row */}
-            <section className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="text-base font-bold">
-                  Tren Persentase Skor Antar Percobaan
+            {/* Grafik */}
+            <section className="grid gap-4 lg:grid-cols-2">
+              <div className="rounded-lg border border-slate-200 bg-white p-5">
+                <h2 className="mb-3 text-sm font-bold text-slate-900">
+                  Tren Capaian Skor (%)
                 </h2>
-                <p className="mb-4 text-xs text-zinc-500">
-                  Menunjukkan perkembangan capaian dari percobaan #1 hingga
-                  terbaru (%).
-                </p>
-                <div className="h-64 w-full">
+                <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={summary.trendData}>
-                      <defs>
-                        <linearGradient
-                          id="scoreFill"
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <stop
-                            offset="5%"
-                            stopColor="#10b981"
-                            stopOpacity={0.35}
-                          />
-                          <stop
-                            offset="95%"
-                            stopColor="#10b981"
-                            stopOpacity={0}
-                          />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                    <LineChart data={summary.trendData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                       <XAxis dataKey="label" fontSize={12} />
                       <YAxis domain={[0, 100]} fontSize={12} unit="%" />
                       <Tooltip
-                        formatter={(value) => [`${value}%`, "Capaian Skor"]}
+                        formatter={(value) => [`${value}%`, "Capaian"]}
                       />
-                      <Area
+                      <Line
                         type="monotone"
                         dataKey="persentase"
-                        stroke="#059669"
-                        strokeWidth={2.5}
-                        fill="url(#scoreFill)"
+                        stroke="#1d4ed8"
+                        strokeWidth={2}
+                        dot={{ r: 3 }}
                       />
-                    </AreaChart>
+                    </LineChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="text-base font-bold">
-                  Rata-Rata Penguasaan Per Subtes
+              <div className="rounded-lg border border-slate-200 bg-white p-5">
+                <h2 className="mb-3 text-sm font-bold text-slate-900">
+                  Rata-Rata Penguasaan Subtes (%)
                 </h2>
-                <p className="mb-4 text-xs text-zinc-500">
-                  Akumulasi capaian TWK, TIU, dan TKP dari seluruh sesimu.
-                </p>
-                <div className="h-64 w-full">
+                <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={summary.subtestBarData}>
-                      <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                       <XAxis dataKey="subtest" fontSize={12} />
                       <YAxis domain={[0, 100]} fontSize={12} unit="%" />
                       <Tooltip
@@ -323,8 +234,8 @@ export function AnalyticsClient() {
                       />
                       <Bar
                         dataKey="penguasaan"
-                        fill="#10b981"
-                        radius={[8, 8, 0, 0]}
+                        fill="#1d4ed8"
+                        radius={[4, 4, 0, 0]}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -332,123 +243,96 @@ export function AnalyticsClient() {
               </div>
             </section>
 
-            {/* Weakest vs Strongest Topics */}
-            <section className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="text-base font-bold text-rose-700 dark:text-rose-400">
-                  5 Topik Prioritas Belajar (Terlemah)
+            {/* Topik Terlemah & Terkuat */}
+            <section className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-lg border border-slate-200 bg-white p-5">
+                <h2 className="mb-3 text-sm font-bold text-slate-900">
+                  5 Topik Terlemah (Prioritas)
                 </h2>
-                <p className="mb-4 text-xs text-zinc-500">
-                  Fokuskan latihan di topik-topik berikut untuk mendongkrak skor
-                  tercepat.
-                </p>
-                <div className="space-y-3">
+                <div className="divide-y divide-slate-200 text-xs">
                   {summary.weakestTopics.map((t) => (
-                    <div key={`${t.subtest}-${t.topic}`} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold">
-                          <span className="mr-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold dark:bg-zinc-800">
-                            {t.subtest}
-                          </span>
-                          {t.topic}
-                        </span>
-                        <span className="font-mono font-bold text-rose-600">
-                          {t.pct}%
-                        </span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                        <div
-                          className="h-full rounded-full bg-rose-500"
-                          style={{ width: `${t.pct}%` }}
-                        />
-                      </div>
+                    <div
+                      key={`${t.subtest}-${t.topic}`}
+                      className="flex items-center justify-between py-2"
+                    >
+                      <span>
+                        <strong className="mr-1.5 text-slate-500">
+                          {t.subtest}
+                        </strong>
+                        {t.topic}
+                      </span>
+                      <span className="font-mono font-bold text-red-600">
+                        {t.pct}%
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="text-base font-bold text-emerald-700 dark:text-emerald-400">
-                  5 Topik Terkuat Kamu
+              <div className="rounded-lg border border-slate-200 bg-white p-5">
+                <h2 className="mb-3 text-sm font-bold text-slate-900">
+                  5 Topik Terkuat
                 </h2>
-                <p className="mb-4 text-xs text-zinc-500">
-                  Pertahankan konsistensi dan kecepatan di topik unggulan ini.
-                </p>
-                <div className="space-y-3">
+                <div className="divide-y divide-slate-200 text-xs">
                   {summary.strongestTopics.map((t) => (
-                    <div key={`${t.subtest}-${t.topic}`} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold">
-                          <span className="mr-1.5 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold dark:bg-zinc-800">
-                            {t.subtest}
-                          </span>
-                          {t.topic}
-                        </span>
-                        <span className="font-mono font-bold text-emerald-600">
-                          {t.pct}%
-                        </span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                        <div
-                          className="h-full rounded-full bg-emerald-500"
-                          style={{ width: `${t.pct}%` }}
-                        />
-                      </div>
+                    <div
+                      key={`${t.subtest}-${t.topic}`}
+                      className="flex items-center justify-between py-2"
+                    >
+                      <span>
+                        <strong className="mr-1.5 text-slate-500">
+                          {t.subtest}
+                        </strong>
+                        {t.topic}
+                      </span>
+                      <span className="font-mono font-bold text-emerald-700">
+                        {t.pct}%
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             </section>
 
-            {/* Full Attempt History */}
-            <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-              <h2 className="mb-4 text-base font-bold">
-                Semua Riwayat Percobaan ({completedAttempts.length})
+            {/* Riwayat Lengkap */}
+            <section className="rounded-lg border border-slate-200 bg-white p-5">
+              <h2 className="mb-3 text-sm font-bold text-slate-900">
+                Semua Riwayat ({completedAttempts.length})
               </h2>
-              <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+              <div className="divide-y divide-slate-200">
                 {completedAttempts.map((item) => (
                   <div
                     key={item.attemptId}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
                   >
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 font-semibold">
-                        <span>{item.packageTitle}</span>
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold",
-                            item.report.isPassed
-                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                              : "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
-                          )}
-                        >
-                          {item.report.isPassed ? (
-                            <>
-                              <CheckCircle2 className="h-3 w-3" /> Lulus PG
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="h-3 w-3" /> Belum Lulus
-                            </>
-                          )}
-                        </span>
-                      </div>
-                      <p className="text-xs text-zinc-500">
+                      <span className="font-medium text-slate-900">
+                        {item.packageTitle}
+                      </span>
+                      <span
+                        className={
+                          item.report.isPassed
+                            ? "ml-2 text-xs font-semibold text-emerald-700"
+                            : "ml-2 text-xs font-semibold text-red-600"
+                        }
+                      >
+                        {item.report.isPassed ? "Lulus PG" : "Belum Lulus"}
+                      </span>
+                      <div className="text-xs text-slate-500">
                         TWK {item.report.scoreTwk} · TIU {item.report.scoreTiu}{" "}
                         · TKP {item.report.scoreTkp} ·{" "}
                         {formatDateId(item.submittedAt)}
-                      </p>
+                      </div>
                     </div>
-
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-base font-extrabold">
+                      <span className="font-mono font-bold">
                         {item.report.totalScore}/{item.report.maxTotal}
                       </span>
                       <Link
                         href={`/tryout/${item.packageSlug}/result/${item.attemptId}`}
-                        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                        className="text-xs font-medium text-blue-700 hover:underline"
                       >
-                        Buka Rapor
+                        Rapor
                       </Link>
                     </div>
                   </div>
