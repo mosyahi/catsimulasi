@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { UserCircle2 } from "lucide-react";
 import { useCatExamStore, useIsHydrated } from "@/features/cat-engine/store";
 import { cn } from "@/lib/utils";
 
@@ -39,18 +39,20 @@ export function Navbar() {
 
   const links = [
     { href: "/", label: "Beranda" },
-    { href: "/drill", label: "Latihan & TIU" },
+    { href: "/drill", label: "Latihan" },
     { href: "/remedial", label: "Remedial", badge: remedialCount },
+    { href: "/analytics", label: "Analitik" },
+    { href: "/leaderboard", label: "Peringkat" },
   ];
 
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/90">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5">
-        <Link href="/" className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-extrabold text-white">
             CAT
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <div className="text-base font-bold leading-none text-zinc-900 dark:text-zinc-100">
               CATSimulasi
             </div>
@@ -60,7 +62,7 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2">
+        <nav className="flex items-center gap-1 overflow-x-auto py-0.5 sm:gap-1.5">
           {links.map((link) => {
             const active =
               link.href === "/"
@@ -72,7 +74,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition sm:text-sm",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 sm:text-sm",
                   active
                     ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
                     : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
@@ -90,11 +92,16 @@ export function Navbar() {
         </nav>
 
         <Link
-          href="/tryout/skd-paket-1"
-          className="hidden items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 md:inline-flex"
+          href="/auth"
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition sm:text-sm",
+            pathname.startsWith("/auth")
+              ? "border-emerald-600 bg-emerald-600 text-white"
+              : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+          )}
         >
-          Tryout 110 Soal
-          <ArrowRight className="h-3.5 w-3.5" />
+          <UserCircle2 className="h-4 w-4" />
+          <span className="hidden sm:inline">Akun</span>
         </Link>
       </div>
     </header>
