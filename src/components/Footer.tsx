@@ -113,6 +113,24 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/bantuan"
+                  className="transition-colors hover:text-[#13315C] hover:underline"
+                >
+                  Pusat Bantuan &amp; FAQ
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/mosyahi/catsimulasi/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-[#13315C] hover:underline"
+                >
+                  Kritik, Saran &amp; Issue (GitHub)
+                </a>
+              </li>
+              <li>
+                <Link
                   href="/admin"
                   className="transition-colors hover:text-[#13315C] hover:underline"
                 >

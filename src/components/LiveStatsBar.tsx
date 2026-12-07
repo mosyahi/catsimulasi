@@ -126,7 +126,7 @@ function LiveStatsBarInner() {
   return (
     <section
       aria-label="Statistik langsung platform"
-      className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs"
+      className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-lg shadow-slate-900/6"
     >
       {/* Bar header status live */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2 text-xs">

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   BookOpen,
+  HelpCircle,
   Home,
   RotateCcw,
   Trophy,
@@ -118,6 +119,19 @@ function NavbarInner() {
 
           {/* Right Action */}
           <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/bantuan"
+              title="Pusat Bantuan"
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 sm:text-sm",
+                pathname.startsWith("/bantuan")
+                  ? "border-[#1B9A8B] bg-[#1B9A8B]/10 text-[#136F63]"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+              )}
+            >
+              <HelpCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">Bantuan</span>
+            </Link>
             <Link
               href="/auth"
               className={cn(

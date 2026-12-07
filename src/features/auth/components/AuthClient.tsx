@@ -326,15 +326,25 @@ export function AuthClient() {
     : 0;
 
   return (
-    <main className="px-4 py-6 text-slate-900 sm:py-8">
+    <main className="px-4 py-8 text-slate-900 sm:py-12">
       <div className="mx-auto max-w-md space-y-5">
-        <div>
+        <div className="text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white p-2 shadow-xs">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Logo CATSimulasi"
+              width={36}
+              height={36}
+              className="h-8 w-8 object-contain"
+            />
+          </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[#13315C]">
-            Akun
+            Akun CATSimulasi
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Login bersifat opsional untuk sinkronisasi riwayat dan papan
-            peringkat nasional.
+            Login bersifat opsional untuk sinkronisasi riwayat cloud dan masuk
+            papan peringkat nasional.
           </p>
         </div>
 
@@ -458,7 +468,13 @@ export function AuthClient() {
             )}
           </section>
         ) : (
-          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-md shadow-slate-900/5">
+            <div className="flex h-1 w-full">
+              <div className="w-3/5 bg-[#13315C]" />
+              <div className="w-1/4 bg-[#1B9A8B]" />
+              <div className="w-[15%] bg-[#F2921D]" />
+            </div>
+            <div className="space-y-4 p-5 sm:p-6">
             <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
               <button
                 type="button"
@@ -611,6 +627,7 @@ export function AuthClient() {
                 )}
               </div>
             )}
+            </div>
           </section>
         )}
       </div>
