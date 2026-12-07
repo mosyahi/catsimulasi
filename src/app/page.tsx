@@ -2,48 +2,29 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
   FileCheck2,
+  Infinity as InfinityIcon,
   Repeat,
   ShieldCheck,
   Sparkles,
+  Target,
 } from "lucide-react";
+import { Navbar } from "@/components/Navbar";
 import { EXAM_TRACK_RULES, SKD_STANDARD } from "@/config/exam-rules";
 import { RecentHistorySection } from "@/features/cat-engine/components/RecentHistorySection";
 import { listPublishedPackages } from "@/lib/exam-repository";
 
 export default async function Home() {
   const packages = await listPublishedPackages();
+  const skdPackages = packages.filter((p) => p.examType === "SKD");
+  const drillPackages = packages.filter((p) => p.examType !== "SKD");
   const umum = EXAM_TRACK_RULES.umum;
 
   return (
     <main className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
-      {/* Header */}
-      <header className="border-b border-zinc-200 bg-white/80 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-extrabold text-white">
-              CAT
-            </div>
-            <div>
-              <div className="text-base font-bold leading-none">
-                CATSimulasi
-              </div>
-              <div className="text-[11px] text-zinc-500">
-                Simulasi SKD CPNS Indonesia
-              </div>
-            </div>
-          </div>
-
-          <Link
-            href="/tryout/skd-paket-1"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 sm:text-sm"
-          >
-            Mulai Tryout
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </header>
+      <Navbar />
 
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-12">
         {/* Hero */}
@@ -61,7 +42,7 @@ export default async function Home() {
             Latih kecepatan dan ketepatan mengerjakan{" "}
             <strong>110 soal SKD (TWK, TIU, TKP)</strong> dalam 100 menit
             dengan antarmuka mirip CAT BKN asli, acak soal &amp; opsi otomatis,
-            serta pembahasan detail di akhir ujian.
+            generator TIU tanpa batas, dan mode remedial soal salah.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -73,10 +54,17 @@ export default async function Home() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/tryout/skd-mini-15"
-              className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-6 py-3 text-sm font-bold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+              href="/drill/tiu-unlimited"
+              className="inline-flex items-center gap-2 rounded-xl border border-purple-300 bg-purple-50 px-5 py-3 text-sm font-bold text-purple-800 transition hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-950/50 dark:text-purple-200"
             >
-              Coba Pemanasan Cepat (15 Soal)
+              <InfinityIcon className="h-4 w-4" />
+              TIU Unlimited
+            </Link>
+            <Link
+              href="/tryout/skd-mini-15"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3 text-sm font-bold text-zinc-800 transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            >
+              Pemanasan 15 Soal
             </Link>
           </div>
         </section>
@@ -84,11 +72,11 @@ export default async function Home() {
         {/* Active Session & Local History */}
         <RecentHistorySection />
 
-        {/* Package List */}
+        {/* Tryout SKD Packages */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-xl font-bold">Pilih Paket Simulasi CAT</h2>
+              <h2 className="text-xl font-bold">Pilih Paket Simulasi SKD</h2>
               <p className="text-sm text-zinc-500">
                 Setiap percobaan bisa diacak urutan soal &amp; opsinya untuk
                 latihan berulang.
@@ -97,7 +85,7 @@ export default async function Home() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {packages.map((pkg) => (
+            {skdPackages.map((pkg) => (
               <div
                 key={pkg.id}
                 className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs transition hover:border-emerald-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-800"
@@ -142,6 +130,72 @@ export default async function Home() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Mode Latihan Berulang (Phase 2) */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold">
+                Mode Latihan Berulang &amp; Perbaikan Cepat
+              </h2>
+              <p className="text-sm text-zinc-500">
+                Asah bagian terlemahmu kapan saja tanpa harus menunggu 100 menit
+                penuh.
+              </p>
+            </div>
+            <Link
+              href="/drill"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-600 hover:text-emerald-700"
+            >
+              Lihat semua latihan
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <Link
+              href="/drill/tiu-unlimited"
+              className="group rounded-2xl border border-purple-200 bg-white p-5 shadow-xs transition hover:border-purple-400 dark:border-purple-900/70 dark:bg-zinc-900"
+            >
+              <InfinityIcon className="h-6 w-6 text-purple-600" />
+              <h3 className="mt-3 text-base font-bold group-hover:text-purple-700 dark:group-hover:text-purple-400">
+                Generator TIU Tanpa Batas
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                Deret, persen, aljabar, dan soal cerita yang angkanya selalu
+                baru tiap soal + mode Sprint 10 Soal.
+              </p>
+            </Link>
+
+            <Link
+              href="/remedial"
+              className="group rounded-2xl border border-amber-200 bg-white p-5 shadow-xs transition hover:border-amber-400 dark:border-amber-900/70 dark:bg-zinc-900"
+            >
+              <ClipboardCheck className="h-6 w-6 text-amber-500" />
+              <h3 className="mt-3 text-base font-bold group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                Mode Remedial Soal Salah
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                Kumpulan otomatis soal yang pernah keliru dari tryoutmu untuk
+                diulang sampai berstatus Tuntas.
+              </p>
+            </Link>
+
+            <Link
+              href="/drill"
+              className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition hover:border-emerald-400 dark:border-zinc-800 dark:bg-zinc-900"
+            >
+              <Target className="h-6 w-6 text-emerald-600" />
+              <h3 className="mt-3 text-base font-bold group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
+                Latihan Fokus Per Subtes ({drillPackages.length} Paket)
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                Drill khusus TWK (25 mnt), TIU (30 mnt), atau TKP (35 mnt)
+                sesuai target peningkatan nilai.
+              </p>
+            </Link>
           </div>
         </section>
 
