@@ -7,6 +7,7 @@ import { EXAM_TRACK_RULES, type SubtestCode } from "@/config/exam-rules";
 import { cn } from "@/lib/utils";
 import { formatDateId, formatDurationReadable } from "../format";
 import { useCatExamStore, useIsHydrated } from "../store";
+import { ReportQuestionInline } from "./ReportQuestionInline";
 
 interface ResultViewProps {
   packageSlug: string;
@@ -368,6 +369,8 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
                     </div>
                   )}
                 </div>
+
+                <ReportQuestionInline questionId={item.questionId} />
               </article>
             ))}
           </div>
