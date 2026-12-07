@@ -7,6 +7,41 @@ const UpdateProfileSchema = z.object({
   targetFormation: z.string().trim().max(100).optional().nullable(),
 });
 
+interface AuthProviderFlags {
+  email: boolean;
+  google: boolean;
+  emailAutoconfirm: boolean;
+}
+
+async function fetchAuthProviderFlags(): Promise<AuthProviderFlags> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) {
+    return { email: false, google: false, emailAutoconfirm: false };
+  }
+
+  try {
+    const res = await fetch(`${url.replace(/\/$/, "")}/auth/v1/settings`, {
+      headers: { apikey: anonKey },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) {
+      return { email: true, google: false, emailAutoconfirm: false };
+    }
+    const data = (await res.json()) as {
+      external?: { email?: boolean; google?: boolean };
+      mailer_autoconfirm?: boolean;
+    };
+    return {
+      email: data.external?.email ?? true,
+      google: Boolean(data.external?.google),
+      emailAutoconfirm: Boolean(data.mailer_autoconfirm),
+    };
+  } catch {
+    return { email: true, google: false, emailAutoconfirm: false };
+  }
+}
+
 export async function GET() {
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -16,11 +51,16 @@ export async function GET() {
       configured: false,
       user: null,
       profile: null,
+      providers: { email: false, google: false, emailAutoconfirm: false },
     });
   }
 
   try {
-    const supabase = await createSupabaseServerClient();
+    const [supabase, providers] = await Promise.all([
+      createSupabaseServerClient(),
+      fetchAuthProviderFlags(),
+    ]);
+
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -30,6 +70,7 @@ export async function GET() {
         configured: true,
         user: null,
         profile: null,
+        providers,
       });
     }
 
@@ -51,12 +92,14 @@ export async function GET() {
         target_formation: null,
         role: "user",
       },
+      providers,
     });
   } catch {
     return NextResponse.json({
       configured: false,
       user: null,
       profile: null,
+      providers: { email: false, google: false, emailAutoconfirm: false },
     });
   }
 }

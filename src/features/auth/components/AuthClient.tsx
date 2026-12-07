@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { useCatExamStore, useIsHydrated } from "@/features/cat-engine/store";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,40 @@ interface ProfileResponse {
     target_formation: string | null;
     role: string;
   } | null;
+  providers?: {
+    email: boolean;
+    google: boolean;
+    emailAutoconfirm: boolean;
+  };
+}
+
+function translateAuthError(rawMessage: string): string {
+  const msg = rawMessage.toLowerCase();
+  if (msg.includes("invalid login credentials")) {
+    return "Email atau kata sandi salah. Pastikan Anda sudah mendaftar terlebih dahulu.";
+  }
+  if (msg.includes("email not confirmed")) {
+    return "Email belum diverifikasi. Silakan buka kotak masuk / folder spam email Anda dan klik tautan verifikasi.";
+  }
+  if (msg.includes("user already registered")) {
+    return "Email ini sudah terdaftar. Silakan pindah ke tab Masuk.";
+  }
+  if (msg.includes("provider is not enabled")) {
+    return "Login Google belum diaktifkan pada server Supabase. Gunakan Email & Kata Sandi terlebih dahulu.";
+  }
+  if (msg.includes("rate limit") || msg.includes("too many requests")) {
+    return "Terlalu banyak percobaan dalam waktu singkat. Tunggu beberapa menit lalu coba lagi.";
+  }
+  if (msg.includes("email address") && msg.includes("invalid")) {
+    return "Format alamat email tidak valid. Gunakan email aktif (mis. Gmail/Yahoo/instansi).";
+  }
+  if (msg.includes("password should be at least")) {
+    return "Kata sandi minimal 6 karakter.";
+  }
+  if (msg.includes("database error saving new user")) {
+    return "Gagal membuat profil akun di server. Silakan coba lagi sebentar.";
+  }
+  return rawMessage;
 }
 
 export function AuthClient() {
@@ -32,6 +66,10 @@ export function AuthClient() {
   const [sessionState, setSessionState] = useState<ProfileResponse | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [resendingEmail, setResendingEmail] = useState(false);
+  const [pendingConfirmEmail, setPendingConfirmEmail] = useState<string | null>(
+    null
+  );
   const [syncing, setSyncing] = useState(false);
   const [message, setMessage] = useState<{
     type: "success" | "error";
@@ -39,11 +77,12 @@ export function AuthClient() {
   } | null>(null);
 
   const supabaseEnabled = isPublicSupabaseConfigured();
+  const googleEnabled = Boolean(sessionState?.providers?.google);
 
   async function refreshProfile() {
     setLoadingProfile(true);
     try {
-      const res = await fetch("/api/profile");
+      const res = await fetch("/api/profile", { cache: "no-store" });
       const data = (await res.json()) as ProfileResponse;
       setSessionState(data);
       if (data.profile) {
@@ -61,13 +100,23 @@ export function AuthClient() {
     let active = true;
     async function initialLoad() {
       try {
-        const res = await fetch("/api/profile");
+        const res = await fetch("/api/profile", { cache: "no-store" });
         const data = (await res.json()) as ProfileResponse;
         if (!active) return;
         setSessionState(data);
         if (data.profile) {
           setDisplayName(data.profile.display_name ?? "");
           setTargetFormation(data.profile.target_formation ?? "");
+        }
+
+        if (typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get("error") === "auth_callback_failed") {
+            setMessage({
+              type: "error",
+              text: "Tautan verifikasi/login gagal diproses atau sudah kedaluwarsa. Silakan coba masuk kembali.",
+            });
+          }
         }
       } catch {
         if (active) {
@@ -90,20 +139,23 @@ export function AuthClient() {
     if (!supabaseEnabled) return;
     setSubmitting(true);
     setMessage(null);
+    setPendingConfirmEmail(null);
+
+    const trimmedEmail = email.trim();
 
     try {
       const supabase = createSupabaseBrowserClient();
       if (authMode === "login") {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
+          email: trimmedEmail,
           password,
         });
         if (error) throw error;
-        setMessage({ type: "success", text: "Berhasil masuk." });
+        setMessage({ type: "success", text: "Berhasil masuk ke akun Anda." });
         await refreshProfile();
       } else {
-        const { error } = await supabase.auth.signUp({
-          email,
+        const { data, error } = await supabase.auth.signUp({
+          email: trimmedEmail,
           password,
           options: {
             data: { full_name: displayName.trim() || "Pejuang ASN" },
@@ -111,24 +163,66 @@ export function AuthClient() {
           },
         });
         if (error) throw error;
-        setMessage({
-          type: "success",
-          text: "Pendaftaran berhasil. Cek email untuk verifikasi jika diminta.",
-        });
-        await refreshProfile();
+
+        if (data.session) {
+          setMessage({
+            type: "success",
+            text: "Pendaftaran berhasil! Anda langsung masuk ke akun.",
+          });
+          await refreshProfile();
+        } else {
+          setPendingConfirmEmail(trimmedEmail);
+          setMessage({
+            type: "success",
+            text: `Pendaftaran berhasil! Cek kotak masuk (atau folder Spam) pada ${trimmedEmail} lalu klik tautan verifikasi sebelum login.`,
+          });
+        }
       }
     } catch (err) {
+      const raw =
+        err instanceof Error ? err.message : "Gagal memproses autentikasi.";
+      if (raw.toLowerCase().includes("email not confirmed")) {
+        setPendingConfirmEmail(trimmedEmail);
+      }
       setMessage({
         type: "error",
-        text: err instanceof Error ? err.message : "Gagal memproses login.",
+        text: translateAuthError(raw),
       });
     } finally {
       setSubmitting(false);
     }
   }
 
+  async function handleResendVerification() {
+    if (!supabaseEnabled || !pendingConfirmEmail) return;
+    setResendingEmail(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: pendingConfirmEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) throw error;
+      setMessage({
+        type: "success",
+        text: `Tautan verifikasi baru sudah dikirim ulang ke ${pendingConfirmEmail}.`,
+      });
+    } catch (err) {
+      const raw =
+        err instanceof Error
+          ? err.message
+          : "Gagal mengirim ulang email verifikasi.";
+      setMessage({ type: "error", text: translateAuthError(raw) });
+    } finally {
+      setResendingEmail(false);
+    }
+  }
+
   async function handleGoogleLogin() {
-    if (!supabaseEnabled) return;
+    if (!supabaseEnabled || !googleEnabled) return;
     setSubmitting(true);
     setMessage(null);
     try {
@@ -141,9 +235,11 @@ export function AuthClient() {
       });
       if (error) throw error;
     } catch (err) {
+      const raw =
+        err instanceof Error ? err.message : "Gagal masuk dengan Google.";
       setMessage({
         type: "error",
-        text: err instanceof Error ? err.message : "Gagal masuk dengan Google.",
+        text: translateAuthError(raw),
       });
       setSubmitting(false);
     }
@@ -201,7 +297,8 @@ export function AuthClient() {
         }),
       });
       const data = (await res.json()) as { message?: string; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Gagal menyinkronkan riwayat.");
+      if (!res.ok)
+        throw new Error(data.error ?? "Gagal menyinkronkan riwayat.");
       setMessage({
         type: "success",
         text: data.message ?? "Sinkronisasi selesai.",
@@ -237,17 +334,17 @@ export function AuthClient() {
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Login bersifat opsional untuk sinkronisasi riwayat dan papan
-            peringkat.
+            peringkat nasional.
           </p>
         </div>
 
         {loadingProfile ? (
-          <div className="flex items-center justify-center rounded-lg border border-slate-200 bg-white p-8 text-sm text-slate-500">
+          <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-8 text-sm text-slate-500 shadow-xs">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Memuat...
           </div>
         ) : !supabaseEnabled || !sessionState?.configured ? (
-          <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 text-sm">
+          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-xs">
             <div className="font-semibold text-slate-900">
               Mode Lokal Sedang Aktif
             </div>
@@ -255,18 +352,6 @@ export function AuthClient() {
               Seluruh tryout, TIU tanpa batas, remedial, dan analitik sudah bisa
               digunakan langsung tanpa login. Riwayat tersimpan di browser ini.
             </p>
-            <div className="rounded-md bg-slate-50 p-3 text-xs text-slate-600">
-              <div className="font-semibold text-slate-800">
-                Aktivasi Supabase (Admin):
-              </div>
-              <p className="mt-1">
-                Jalankan{" "}
-                <code>supabase/migrations/0001_initial_schema.sql</code> dan isi{" "}
-                <code>NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-                <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, serta{" "}
-                <code>SUPABASE_SERVICE_ROLE_KEY</code> di Vercel.
-              </p>
-            </div>
             <div className="flex gap-2">
               <Link
                 href="/tryout/skd-paket-1"
@@ -276,14 +361,14 @@ export function AuthClient() {
               </Link>
               <Link
                 href="/analytics"
-                className="rounded-md border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 Lihat Analitik
               </Link>
             </div>
           </section>
         ) : sessionState.user ? (
-          <section className="space-y-5 rounded-lg border border-slate-200 bg-white p-5">
+          <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <div className="font-bold text-slate-900">
@@ -296,7 +381,7 @@ export function AuthClient() {
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 Keluar
               </button>
@@ -330,7 +415,7 @@ export function AuthClient() {
                   maxLength={50}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#13315C]"
                 />
               </div>
               <div>
@@ -342,54 +427,65 @@ export function AuthClient() {
                   maxLength={100}
                   value={targetFormation}
                   onChange={(e) => setTargetFormation(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#13315C]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                className="rounded-lg bg-[#13315C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2445] disabled:opacity-60"
               >
-                Simpan Profil
+                {submitting ? "Menyimpan..." : "Simpan Profil"}
               </button>
             </form>
 
             {message && (
-              <p
+              <div
                 className={cn(
-                  "text-xs font-medium",
+                  "flex items-start gap-2 rounded-lg border p-3 text-xs font-medium",
                   message.type === "success"
-                    ? "text-emerald-700"
-                    : "text-red-600"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-red-200 bg-red-50 text-red-700"
                 )}
               >
-                {message.text}
-              </p>
+                {message.type === "success" ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                )}
+                <span>{message.text}</span>
+              </div>
             )}
           </section>
         ) : (
-          <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-            <div className="grid grid-cols-2 gap-1 rounded-md border border-slate-200 bg-slate-50 p-1 text-xs">
+          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
               <button
                 type="button"
-                onClick={() => setAuthMode("login")}
+                onClick={() => {
+                  setAuthMode("login");
+                  setMessage(null);
+                }}
                 className={cn(
-                  "rounded py-1.5 font-semibold",
+                  "rounded-md py-1.5 font-semibold transition-colors",
                   authMode === "login"
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-500"
+                    ? "bg-white text-[#13315C] shadow-2xs"
+                    : "text-slate-500 hover:text-slate-800"
                 )}
               >
                 Masuk
               </button>
               <button
                 type="button"
-                onClick={() => setAuthMode("register")}
+                onClick={() => {
+                  setAuthMode("register");
+                  setMessage(null);
+                }}
                 className={cn(
-                  "rounded py-1.5 font-semibold",
+                  "rounded-md py-1.5 font-semibold transition-colors",
                   authMode === "register"
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-500"
+                    ? "bg-white text-[#13315C] shadow-2xs"
+                    : "text-slate-500 hover:text-slate-800"
                 )}
               >
                 Daftar
@@ -400,15 +496,16 @@ export function AuthClient() {
               {authMode === "register" && (
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Nama
+                    Nama Lengkap
                   </label>
                   <input
                     type="text"
                     required
                     minLength={2}
+                    placeholder="Contoh: Budi Santoso"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#13315C]"
                   />
                 </div>
               )}
@@ -420,9 +517,11 @@ export function AuthClient() {
                 <input
                   type="email"
                   required
+                  autoComplete="email"
+                  placeholder="nama@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#13315C]"
                 />
               </div>
 
@@ -434,41 +533,83 @@ export function AuthClient() {
                   type="password"
                   required
                   minLength={6}
+                  autoComplete={
+                    authMode === "login" ? "current-password" : "new-password"
+                  }
+                  placeholder="Minimal 6 karakter"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-700"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#13315C]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-lg bg-[#13315C] py-2.5 text-sm font-semibold text-white hover:bg-[#0D2445] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#13315C] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D2445] disabled:opacity-60"
               >
-                {authMode === "login" ? "Masuk" : "Daftar"}
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>
+                  {submitting
+                    ? "Memproses..."
+                    : authMode === "login"
+                      ? "Masuk"
+                      : "Daftar Sekarang"}
+                </span>
               </button>
             </form>
 
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void handleGoogleLogin()}
-              className="w-full rounded-md border border-slate-300 bg-white py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Masuk dengan Google
-            </button>
+            {googleEnabled && (
+              <>
+                <div className="relative py-1">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-slate-200" />
+                  </div>
+                  <div className="relative flex justify-center text-xs">
+                    <span className="bg-white px-2 text-slate-400">atau</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleGoogleLogin()}
+                  className="w-full rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+                >
+                  Masuk dengan Google
+                </button>
+              </>
+            )}
 
             {message && (
-              <p
+              <div
                 className={cn(
-                  "text-xs font-medium",
+                  "space-y-2 rounded-lg border p-3 text-xs font-medium",
                   message.type === "success"
-                    ? "text-emerald-700"
-                    : "text-red-600"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-red-200 bg-red-50 text-red-700"
                 )}
               >
-                {message.text}
-              </p>
+                <div className="flex items-start gap-2">
+                  {message.type === "success" ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  )}
+                  <span>{message.text}</span>
+                </div>
+                {pendingConfirmEmail && (
+                  <button
+                    type="button"
+                    disabled={resendingEmail}
+                    onClick={() => void handleResendVerification()}
+                    className="ml-6 underline hover:no-underline disabled:opacity-60"
+                  >
+                    {resendingEmail
+                      ? "Mengirim ulang..."
+                      : "Kirim ulang email verifikasi"}
+                  </button>
+                )}
+              </div>
             )}
           </section>
         )}
