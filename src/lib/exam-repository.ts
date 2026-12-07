@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import type { SubtestCode } from "@/config/exam-rules";
 import { getSeedPackageBySlug, SEED_PACKAGES } from "@/data/seed/packages";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -27,6 +28,10 @@ function countSubtests(
 }
 
 export async function listPublishedPackages(): Promise<ExamPackageSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("exam-packages");
+
   if (isSupabaseConfigured()) {
     try {
       const supabase = createSupabaseAdminClient();
@@ -88,6 +93,10 @@ export async function getSanitizedPackageQuestions(slug: string): Promise<{
   pkg: ExamPackageSummary;
   questions: SanitizedQuestion[];
 } | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("exam-packages", `exam-package-${slug}`);
+
   if (isSupabaseConfigured()) {
     try {
       const supabase = createSupabaseAdminClient();
