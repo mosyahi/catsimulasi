@@ -4,6 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { EXAM_TRACK_RULES, type SubtestCode } from "@/config/exam-rules";
+import {
+  buildWhatsappSummaryText,
+  downloadScoreCardPng,
+} from "@/features/analytics/score-card";
 import { cn } from "@/lib/utils";
 import { formatDateId, formatDurationReadable } from "../format";
 import { useCatExamStore, useIsHydrated } from "../store";
@@ -20,6 +24,7 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
   const completedAttempts = useCatExamStore((s) => s.completedAttempts);
   const hydrated = useIsHydrated();
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("ALL");
+  const [copiedText, setCopiedText] = useState(false);
 
   const attempt = useMemo(
     () => completedAttempts.find((a) => a.attemptId === attemptId),
@@ -123,6 +128,26 @@ export function ResultView({ packageSlug, attemptId }: ResultViewProps) {
           </Link>
 
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => downloadScoreCardPng(attempt)}
+              className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Unduh Kartu Skor (PNG)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const text = buildWhatsappSummaryText(attempt);
+                void navigator.clipboard?.writeText(text).then(() => {
+                  setCopiedText(true);
+                  window.setTimeout(() => setCopiedText(false), 2000);
+                });
+              }}
+              className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              {copiedText ? "Tersalin!" : "Salin Teks"}
+            </button>
             {report.wrongQuestionIds.length > 0 && (
               <Link
                 href="/remedial"
