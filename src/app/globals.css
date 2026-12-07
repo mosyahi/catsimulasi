@@ -3,17 +3,30 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --brand-navy: #13315c;
+  --brand-navy-hover: #0d2445;
+  --brand-teal: #1b9a8b;
+  --brand-amber: #f2921d;
+  --brand-orange: #e05a1e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-amber: var(--brand-amber);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }

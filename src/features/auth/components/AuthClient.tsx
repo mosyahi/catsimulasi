@@ -229,10 +229,12 @@ export function AuthClient() {
     : 0;
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+    <main className="px-4 py-6 text-slate-900 sm:py-8">
       <div className="mx-auto max-w-md space-y-5">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Akun</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#13315C]">
+            Akun
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
             Login bersifat opsional untuk sinkronisasi riwayat dan papan
             peringkat.
@@ -268,7 +270,7 @@ export function AuthClient() {
             <div className="flex gap-2">
               <Link
                 href="/tryout/skd-paket-1"
-                className="rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                className="rounded-lg bg-[#13315C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2445]"
               >
                 Mulai Tryout
               </Link>
@@ -301,7 +303,7 @@ export function AuthClient() {
             </div>
 
             {unsyncedLocalCount > 0 && (
-              <div className="flex items-center justify-between gap-3 rounded-md border border-blue-200 bg-blue-50 p-3 text-xs">
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-[#1B9A8B]/30 bg-[#1B9A8B]/8 p-3 text-xs">
                 <span className="text-slate-800">
                   {unsyncedLocalCount} riwayat lokal belum diunggah.
                 </span>
@@ -309,7 +311,7 @@ export function AuthClient() {
                   type="button"
                   disabled={syncing}
                   onClick={() => void handleSyncGuestHistory()}
-                  className="shrink-0 rounded-md bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                  className="shrink-0 rounded-md bg-[#13315C] px-3 py-1.5 font-semibold text-white hover:bg-[#0D2445] disabled:opacity-60"
                 >
                   {syncing ? "Menyinkronkan..." : "Sinkronkan"}
                 </button>
@@ -441,7 +443,7 @@ export function AuthClient() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-md bg-blue-700 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                className="w-full rounded-lg bg-[#13315C] py-2.5 text-sm font-semibold text-white hover:bg-[#0D2445] disabled:opacity-60"
               >
                 {authMode === "login" ? "Masuk" : "Daftar"}
               </button>

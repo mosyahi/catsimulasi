@@ -116,7 +116,7 @@ export function RemedialClient() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-slate-500">
+      <div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-500">
         Memuat remedial...
       </div>
     );
@@ -133,7 +133,7 @@ export function RemedialClient() {
     : false;
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+    <main className="px-4 py-6 text-slate-900 sm:py-8">
       <div className="mx-auto max-w-3xl space-y-5">
         {/* Header Ringkas */}
         <section className="rounded-lg border border-slate-200 bg-white p-5">
@@ -178,7 +178,7 @@ export function RemedialClient() {
                     className={cn(
                       "rounded-md border px-2.5 py-1 text-xs font-medium",
                       filterSubtest === sub
-                        ? "border-slate-900 bg-slate-900 text-white"
+                        ? "border-[#13315C] bg-[#13315C] text-white"
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     )}
                   >
@@ -218,7 +218,7 @@ export function RemedialClient() {
             <div className="flex justify-center gap-2 pt-1">
               <Link
                 href="/tryout/skd-mini-15"
-                className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                className="rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
               >
                 Pemanasan 15 Soal
               </Link>
@@ -250,7 +250,7 @@ export function RemedialClient() {
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 text-xs">
               <span className="font-semibold text-slate-700">
                 Soal {safeIndex + 1}/{filteredPool.length} ·{" "}
-                <strong className="text-blue-700">{activeItem.subtest}</strong>{" "}
+                <strong className="text-[#13315C]">{activeItem.subtest}</strong>{" "}
                 ({activeItem.topic})
               </span>
               {chosenOriginalKey && (
@@ -325,7 +325,7 @@ export function RemedialClient() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                    className="rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
                   >
                     {isChosenOptimal
                       ? "Tandai Tuntas & Lanjut"

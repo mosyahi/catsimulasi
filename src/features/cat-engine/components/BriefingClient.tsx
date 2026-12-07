@@ -89,7 +89,7 @@ export function BriefingClient({ pkg }: BriefingClientProps) {
   }
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+    <main className="px-4 py-6 text-slate-900 sm:py-8">
       <div className="mx-auto max-w-3xl space-y-6">
         <Link
           href="/"
@@ -120,9 +120,15 @@ export function BriefingClient({ pkg }: BriefingClientProps) {
           </div>
         )}
 
-        <section className="rounded-lg border border-slate-200 bg-white p-6">
+        <section className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs">
+          <div className="flex h-1 w-full">
+            <div className="w-3/5 bg-[#13315C]" />
+            <div className="w-1/4 bg-[#1B9A8B]" />
+            <div className="w-[15%] bg-[#F2921D]" />
+          </div>
+          <div className="p-5 sm:p-6">
           <div className="border-b border-slate-200 pb-4">
-            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+            <h1 className="text-xl font-extrabold tracking-tight text-[#13315C] sm:text-2xl">
               {pkg.title}
             </h1>
             <p className="mt-1 text-sm text-slate-600">{pkg.description}</p>
@@ -168,9 +174,9 @@ export function BriefingClient({ pkg }: BriefingClientProps) {
                     type="button"
                     onClick={() => setSelectedTrack(trackCode)}
                     className={cn(
-                      "rounded-md border p-3 text-left transition-colors",
+                      "rounded-lg border p-3 text-left transition-colors",
                       active
-                        ? "border-blue-700 bg-blue-50/60"
+                        ? "border-[#13315C] bg-[#13315C]/5"
                         : "border-slate-200 bg-white hover:bg-slate-50"
                     )}
                   >
@@ -192,7 +198,7 @@ export function BriefingClient({ pkg }: BriefingClientProps) {
               type="checkbox"
               checked={shuffleEnabled}
               onChange={(e) => setShuffleEnabled(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-blue-700"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#13315C]"
             />
             <span>
               <span className="block font-medium text-slate-900">
@@ -219,11 +225,12 @@ export function BriefingClient({ pkg }: BriefingClientProps) {
               type="button"
               disabled={loading}
               onClick={() => void handleStartNewExam()}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#13315C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D2445] disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading ? "Memuat soal..." : "Mulai Ujian"}
             </button>
+          </div>
           </div>
         </section>
 
@@ -264,7 +271,7 @@ export function BriefingClient({ pkg }: BriefingClientProps) {
                     </span>
                     <Link
                       href={`/tryout/${pkg.slug}/result/${item.attemptId}`}
-                      className="text-xs font-medium text-blue-700 hover:underline"
+                      className="text-xs font-semibold text-[#13315C] hover:text-[#1B9A8B] hover:underline"
                     >
                       Pembahasan
                     </Link>

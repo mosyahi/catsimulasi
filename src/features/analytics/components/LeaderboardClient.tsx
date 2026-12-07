@@ -74,11 +74,11 @@ export function LeaderboardClient({ packages }: LeaderboardClientProps) {
   }, [completedAttempts, hydrated, selectedSlug]);
 
   return (
-    <main className="min-h-screen bg-[#f8fafc] px-4 py-8 text-slate-900">
+    <main className="px-4 py-6 text-slate-900 sm:py-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#13315C]">
               Peringkat Peserta
             </h1>
             <p className="mt-1 text-sm text-slate-600">
@@ -104,8 +104,8 @@ export function LeaderboardClient({ packages }: LeaderboardClientProps) {
               className={cn(
                 "rounded-md border px-3 py-1.5 text-xs font-medium",
                 selectedSlug === pkg.slug
-                  ? "border-blue-700 bg-blue-700 text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-[#13315C] bg-[#13315C] text-white"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               )}
             >
               {pkg.title
@@ -116,7 +116,7 @@ export function LeaderboardClient({ packages }: LeaderboardClientProps) {
         </div>
 
         {personalBest && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#1B9A8B]/30 bg-[#1B9A8B]/8 p-4 text-sm">
             <div>
               <span className="font-semibold text-slate-900">
                 Skor terbaikmu (lokal):{" "}
@@ -132,7 +132,7 @@ export function LeaderboardClient({ packages }: LeaderboardClientProps) {
             </div>
             <Link
               href={`/tryout/${selectedSlug}/result/${personalBest.attemptId}`}
-              className="text-xs font-semibold text-blue-700 hover:underline"
+              className="text-xs font-semibold text-[#13315C] hover:text-[#1B9A8B] hover:underline"
             >
               Buka Rapor
             </Link>
@@ -159,7 +159,7 @@ export function LeaderboardClient({ packages }: LeaderboardClientProps) {
               </p>
               <Link
                 href={`/tryout/${selectedSlug}`}
-                className="inline-block rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                className="inline-block rounded-lg bg-[#13315C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0D2445]"
               >
                 Kerjakan Paket Ini
               </Link>

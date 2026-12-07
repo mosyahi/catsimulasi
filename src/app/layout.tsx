@@ -12,33 +12,83 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://catsimulasi.vercel.app";
+
 export const viewport: Viewport = {
-  themeColor: "#1d4ed8",
+  themeColor: "#13315C",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://catsimulasi.vercel.app"),
+  metadataBase: new URL(SITE_URL),
+  applicationName: "CATSimulasi",
   title: {
-    default: "CATSimulasi — Simulasi CAT CPNS SKD Lengkap & Berulang",
+    default: "CATSimulasi — Simulasi CAT CPNS SKD Lengkap, Ringan & Gratis",
     template: "%s | CATSimulasi",
   },
   description:
-    "Simulasi CAT CPNS SKD (TWK, TIU, TKP) gratis sesuai standar BKN & KepmenPANRB terbaru. Dilengkapi timer 100 menit, pembahasan detail, mode remedial, dan latihan TIU tanpa batas.",
+    "Simulasi CAT CPNS SKD (TWK, TIU, TKP) gratis sesuai standar BKN & KepmenPANRB terbaru. 110 soal dalam 100 menit, langsung kerjakan tanpa wajib login, pembahasan detail, mode remedial, dan TIU numerik tanpa batas.",
+  keywords: [
+    "simulasi CAT CPNS",
+    "tryout CPNS gratis",
+    "latihan soal SKD CPNS",
+    "CAT BKN online",
+    "soal TWK TIU TKP",
+    "passing grade CPNS",
+    "latihan TIU numerik",
+    "CATSimulasi",
+  ],
+  authors: [{ name: "CATSimulasi" }],
+  creator: "CATSimulasi",
+  publisher: "CATSimulasi",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "id_ID",
-    url: "https://catsimulasi.vercel.app",
+    url: SITE_URL,
     siteName: "CATSimulasi",
-    title: "CATSimulasi — Simulasi CAT CPNS SKD Gratis & Berulang",
+    title: "CATSimulasi — Simulasi CAT CPNS SKD Gratis & Bisa Diulang",
     description:
-      "Latihan 110 soal SKD CPNS (TWK, TIU, TKP) standar BKN tanpa wajib login, lengkap pembahasan, TIU tanpa batas, dan mode remedial.",
+      "Latihan 110 soal SKD CPNS (TWK, TIU, TKP) standar BKN tanpa wajib login. Timer 100 menit, pembahasan lengkap, TIU tanpa batas, dan mode remedial.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "CATSimulasi — Simulasi CAT CPNS SKD Gratis",
+    title: "CATSimulasi — Simulasi CAT CPNS SKD Gratis Standar BKN",
     description:
-      "Latihan 110 soal SKD CPNS standar BKN dengan timer 100 menit, pembahasan detail, dan TIU tanpa batas.",
+      "Latihan 110 soal SKD CPNS (TWK, TIU, TKP) dengan timer 100 menit, pembahasan detail, mode remedial, dan TIU numerik tanpa batas.",
   },
+  category: "education",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "CATSimulasi",
+  url: SITE_URL,
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Web",
+  inLanguage: "id-ID",
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "IDR",
+  },
+  description:
+    "Platform simulasi CAT CPNS SKD (TWK, TIU, TKP) gratis standar BKN dengan 110 soal, timer 100 menit, pembahasan lengkap, mode remedial, dan latihan TIU tanpa batas.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -47,7 +97,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

@@ -5,18 +5,30 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "CATSimulasi — Simulasi CAT CPNS SKD",
     short_name: "CATSimulasi",
     description:
-      "Simulasi CAT CPNS SKD lengkap (110 soal TWK, TIU, TKP), latihan TIU tanpa batas, dan mode remedial gratis.",
+      "Simulasi CAT CPNS SKD lengkap (110 soal TWK, TIU, TKP), latihan TIU tanpa batas, dan mode remedial gratis standar BKN.",
     start_url: "/",
     display: "standalone",
     background_color: "#f8fafc",
-    theme_color: "#1d4ed8",
+    theme_color: "#13315C",
     lang: "id",
     icons: [
       {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
+        src: "/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
         purpose: "any",
+      },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };
