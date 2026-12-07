@@ -11,6 +11,19 @@ export const QuestionOptionSchema = z.object({
 
 export type QuestionOption = z.infer<typeof QuestionOptionSchema>;
 
+export interface ExamPackageSummary {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  examType: "SKD" | "TWK_DRILL" | "TIU_DRILL" | "TKP_DRILL";
+  yearStandard: number;
+  durationMinutes: number;
+  totalQuestions: number;
+  countsBySubtest: Record<SubtestCode, number>;
+  source: "supabase" | "seed";
+}
+
 export interface SanitizedQuestion {
   id: string;
   packageId: string;
@@ -60,6 +73,14 @@ export interface ExamScoreReport {
   scoreTiu: number;
   scoreTkp: number;
   totalScore: number;
+  maxTwk: number;
+  maxTiu: number;
+  maxTkp: number;
+  maxTotal: number;
+  minTwk: number;
+  minTiu: number;
+  minTkp: number;
+  minTotal: number | null;
   passedTwk: boolean;
   passedTiu: boolean;
   passedTkp: boolean;
@@ -69,4 +90,31 @@ export interface ExamScoreReport {
   totalQuestions: number;
   wrongQuestionIds: string[];
   topicBreakdown: TopicStat[];
+}
+
+export interface QuestionReviewItem {
+  questionId: string;
+  orderIndex: number;
+  subtest: SubtestCode;
+  topic: string;
+  stem: string;
+  options: QuestionOption[];
+  chosenOption: OptionKey | null;
+  correctOption: OptionKey | null;
+  optionScores: Record<OptionKey, number>;
+  earnedScore: number;
+  maxScore: number;
+  explanation: string;
+  referenceSource: string | null;
+}
+
+export interface SubmitExamResponse {
+  attemptId: string;
+  packageSlug: string;
+  packageTitle: string;
+  submittedAt: string;
+  durationSeconds: number;
+  savedToCloud: boolean;
+  report: ExamScoreReport;
+  reviewItems: QuestionReviewItem[];
 }
